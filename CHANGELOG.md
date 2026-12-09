@@ -11,6 +11,17 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+## v1.1.1 - 2026-12-09
+
+A maintenance release with no change to the CLI, the schemas, the reports, or the
+baseline (pack 0.10.0). It is the first release from the new public repository history.
+
+### Changed
+
+- The repository was republished with a fresh history; the earlier history is archived
+  and not public. Issues moved over with new numbers.
+- The GitHub Pages site was removed. The README is the project page.
+
 ## v1.1.0 - 2026-12-09
 
 Answers the last open point of the first adoption feedback

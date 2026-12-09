@@ -6,7 +6,9 @@ this file describes where the project stands and what is known to be true right 
 
 ## Where it stands
 
-**Released:** `appsec-rules-pack` **1.1.0** (2026-12-09), which adds the `applies_when` rule
+**Released:** `appsec-rules-pack` **1.1.1** (2026-12-09), a maintenance release that is the
+first from the new public repository history, with no code change. 1.1.0, the same day,
+added the `applies_when` rule
 field and `init-review --without browser` with baseline pack 0.10.0
 ([ADR-0010](docs/adr/0010-rule-applicability-capabilities.md)). 1.0.0, the same day, was the
 first stable release: the CLI, the JSON reports, the schemas, and the issue codes are
@@ -22,7 +24,7 @@ review record; and a warning for results that do not say why a rule is open or d
 apply. 0.6.0 added source-backed mapping rationale, review-gate documentation, report
 compatibility fixtures, and SBOM identity and inventory checks.
 
-Release `1.1.0` was published to PyPI via Trusted Publishing
+Release `1.1.1` was published to PyPI via Trusted Publishing
 (OIDC, no long-lived credential). The release workflow checks that the tag is on `main`
 and matches the package version, builds with hash-pinned tools in a job that cannot
 publish, and publishes the wheel, the sdist, a CycloneDX SBOM, `appsec-baseline.yaml`, and
