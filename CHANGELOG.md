@@ -11,6 +11,11 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### Documentation
+
+- The README shows two real review runs: the worked payments-api record passing, and the
+  same record failing with two errors. `docs/assets/record-review-demo.py` recreates them.
+
 ## v1.1.1 - 2026-12-09
 
 A maintenance release with no change to the CLI, the schemas, the reports, or the
