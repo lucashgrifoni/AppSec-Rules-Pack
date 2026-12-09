@@ -97,7 +97,7 @@ jobs:
       actions: read # upload-sarif reads the workflow run via the Actions API
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -153,7 +153,7 @@ jobs:
         # CodeQL `init` downloads the analysis bundle when it is not already in
         # the runner toolcache; on a cold cache the bundle is fetched as a
         # GitHub release asset, so those hosts must be allowed.
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -191,7 +191,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -226,7 +226,7 @@ jobs:
       actions: read # upload-sarif reads the workflow run via the Actions API
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -276,7 +276,7 @@ jobs:
       actions: read # upload-sarif reads the workflow run via the Actions API
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -328,7 +328,7 @@ jobs:
         # KICS runs from the official checkmarx/kics image on Docker Hub, pinned by
         # digest. The kics-github-action builds its own image on cgr.dev/chainguard,
         # and Chainguard's storage answered 403 for every layer on 2026-12-09.
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -385,7 +385,7 @@ jobs:
       actions: read # upload-sarif reads the workflow run via the Actions API
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -430,7 +430,7 @@ jobs:
       pull-requests: read # gitleaks-action lists PR commits via the Pulls API on pull_request
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -472,7 +472,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
@@ -500,7 +500,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           # actionlint runs as a SHA256-digest-pinned Docker image, so its integrity is
           # fixed. Docker Hub serves image layers from dynamic CDN IPs that egress-block
@@ -524,7 +524,7 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2
         with:
           egress-policy: block
           allowed-endpoints: >
