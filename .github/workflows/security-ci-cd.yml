@@ -1,0 +1,559 @@
+# Security CI/CD
+#
+# Standard security pipeline for this Python package, covering:
+#   - SAST          : Semgrep, CodeQL (Python), Bandit
+#   - SCA           : Trivy (filesystem vuln), pip-audit, Dependency Review (PR)
+#   - IaC / Pipeline: Trivy (misconfig), KICS (Checkmarx)
+#   - Secrets       : Trivy (secret), Gitleaks (git history)
+#   - Workflow lint : actionlint
+#
+# Scope note: this project is a pure-Python package (no container image, no
+# JavaScript), so the reference pipeline's Snyk jobs (require SNYK_TOKEN),
+# JavaScript CodeQL language, and container scanning are intentionally omitted.
+# SAST is still covered by Semgrep + CodeQL + Bandit, and SCA by Trivy +
+# pip-audit + Dependency Review, so no external secret is required.
+#
+# Measured coverage, so the job list is not read as more than it is: on this
+# repository as it stands, `SCA - Trivy` reports "Supported files for scanner(s)
+# not found" (a setuptools pyproject with no lockfile is not a manifest Trivy
+# parses for vulnerabilities) and `IaC and Pipeline - Trivy` reports "Detected
+# config files: 0" (no Dockerfile, Terraform, or Kubernetes manifest, and Trivy
+# misconfig does not cover Actions workflows). Both pass while scanning zero
+# files. SCA coverage here is really pip-audit; workflow coverage is really KICS
+# and actionlint. The two jobs are kept because they start measuring something
+# the moment a lockfile or a container/IaC file lands.
+#
+# Supply-chain hardening:
+#   - Third-party and first-party actions are pinned to immutable commit SHAs.
+#   - The trailing comment records the semantic tag used to resolve the SHA.
+#   - Keep `.github/dependabot.yml` enabled for `github-actions` so Dependabot
+#     can refresh SHA pins through reviewable pull requests.
+#
+# GITHUB_TOKEN is supplied automatically by GitHub Actions. SARIF uploads require
+# `security-events: write`, set at job level. On private repositories, SARIF
+# upload and Dependency Review require GitHub Advanced Security; on public
+# repositories both are free.
+#
+# Code scanning availability:
+#   This repository is public as of 2026-08-27, so code scanning and Dependency
+#   Review are both available and the SARIF uploads run normally. The guards below
+#   are kept for the case the repository is ever made private again, and because
+#   they document why the uploads are allowed to be conditional at all.
+#
+#   The reasoning they encode: uploading SARIF writes to the code-scanning store,
+#   which a private repository without GHAS does not have, and the upload then
+#   fails with "Code scanning is not enabled for this repository". That is a
+#   failure to PUBLISH evidence, not a failure to DETECT. Every scanner here gates
+#   on its own exit code -- Semgrep `--error`, Trivy `exit-code: 1`, KICS
+#   `fail_on`, Bandit `-ll -ii`, pip-audit, Gitleaks -- so a job fails on findings
+#   with or without the upload. Nothing is suppressed either way: while private the
+#   evidence is not published, and once public the uploads run and a genuine upload
+#   error fails the job again.
+#
+#   `SAST - CodeQL` is deliberately NOT conditioned, because its analyze step IS
+#   the upload and it is a required status check -- skipping it would turn a
+#   required security gate green without running it. While the repository was
+#   private it failed honestly; now it runs and passes.
+
+name: Security CI/CD
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+  merge_group:
+
+# Least-privilege top level: read-only. Jobs that upload SARIF elevate to
+# `security-events: write` and `actions: read` themselves — the
+# codeql-action `upload-sarif` reads the workflow run via the Actions API, so
+# `actions: read` is required for the upload to succeed, not only for CodeQL.
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.12"
+  TRIVY_SEVERITY: "MEDIUM,HIGH,CRITICAL"
+  TRIVY_SKIP_DIRS: ".git,dist,build,.pytest_cache,.ruff_cache"
+
+jobs:
+  sast-semgrep:
+    name: SAST - Semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # upload-sarif reads the workflow run via the Actions API
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+            semgrep.dev:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install Semgrep
+        run: python -m pip install --upgrade "semgrep>=1.100.0,<2"
+
+      - name: Scan application and workflow code
+        run: |
+          semgrep scan \
+            --config p/security-audit \
+            --config p/github-actions \
+            --severity WARNING \
+            --sarif --output=semgrep.sarif \
+            --error \
+            --metrics=off \
+            .
+
+      - name: Upload Semgrep SARIF
+        # Publication, not detection: the scan step above is the gate and already
+        # fails this job on findings. See the code-scanning note in the header.
+        if: always() && github.event.repository.private == false
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  sast-codeql:
+    name: SAST - CodeQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # CodeQL reads workflow run metadata (required on private repos)
+    steps:
+      - name: Harden runner
+        # CodeQL `init` downloads the analysis bundle when it is not already in
+        # the runner toolcache; on a cold cache the bundle is fetched as a
+        # GitHub release asset, so those hosts must be allowed.
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            uploads.github.com:443
+            objects.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            codeload.github.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          languages: python
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Autobuild
+        uses: github/codeql-action/autobuild@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          category: "/language:python"
+
+  sast-bandit:
+    name: SAST - Bandit (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Bandit SAST scan
+        # Gate: fail on medium+ severity AND medium+ confidence findings
+        # (-ll -ii). Lower-signal findings are reported but non-blocking.
+        run: |
+          python -m pip install bandit
+          python -m bandit -q -r src/appsec_rules_pack -ll -ii
+
+  sca-trivy:
+    name: SCA - Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # upload-sarif reads the workflow run via the Actions API
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            check.trivy.dev:443
+            get.trivy.dev:443
+            mirror.gcr.io:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Scan dependencies for vulnerabilities
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: ${{ env.TRIVY_SEVERITY }}
+          ignore-unfixed: true
+          exit-code: "1"
+          format: sarif
+          output: trivy-deps.sarif
+          skip-dirs: ${{ env.TRIVY_SKIP_DIRS }}
+
+      - name: Upload Trivy dependency SARIF
+        # Publication, not detection: the scan step above is the gate and already
+        # fails this job on findings. See the code-scanning note in the header.
+        if: always() && github.event.repository.private == false
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: trivy-deps.sarif
+          category: trivy-deps
+
+  iac-and-pipeline-trivy:
+    name: IaC and Pipeline - Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # upload-sarif reads the workflow run via the Actions API
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            check.trivy.dev:443
+            get.trivy.dev:443
+            mirror.gcr.io:443
+            ghcr.io:443
+            pkg-containers.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Scan IaC and workflow misconfigurations
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: misconfig
+          severity: ${{ env.TRIVY_SEVERITY }}
+          exit-code: "1"
+          format: sarif
+          output: trivy-iac.sarif
+          skip-dirs: ${{ env.TRIVY_SKIP_DIRS }}
+
+      - name: Upload Trivy IaC SARIF
+        # Publication, not detection: the scan step above is the gate and already
+        # fails this job on findings. See the code-scanning note in the header.
+        if: always() && github.event.repository.private == false
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: trivy-iac.sarif
+          category: trivy-iac
+
+  iac-kics:
+    name: IaC - KICS (Checkmarx)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # upload-sarif reads the workflow run via the Actions API
+    steps:
+      - name: Harden runner
+        # KICS runs from the official checkmarx/kics image on Docker Hub, pinned by
+        # digest. The kics-github-action builds its own image on cgr.dev/chainguard,
+        # and Chainguard's storage answered 403 for every layer on 2026-12-09.
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            kics.io:443
+            registry-1.docker.io:443
+            auth.docker.io:443
+            production.cloudflare.docker.com:443
+            production.cloudfront.docker.com:443
+            docker-images-prod.s3.dualstack.us-east-1.amazonaws.com:443
+            *.r2.cloudflarestorage.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Scan IaC with KICS
+        # checkmarx/kics v2.2.3, the digest the upstream kics-github-action v2.2.3
+        # Dockerfile pins. The exit code is non-zero only for the --fail-on severities.
+        env:
+          KICS_IMAGE: docker.io/checkmarx/kics:v2.2.3@sha256:3a4b37f6dc3e76b0169130e670f439f6d58e3a297734ff9ce1ceac5430634120
+        run: |
+          mkdir -p kics-results
+          docker run --rm --network host \
+            -v "${GITHUB_WORKSPACE}:/path" \
+            "${KICS_IMAGE}" scan \
+            --path /path \
+            --output-path /path/kics-results \
+            --report-formats sarif \
+            --queries-path /app/bin/assets/queries \
+            --fail-on medium,high,critical \
+            --exclude-paths "/path/.git,/path/dist,/path/build,/path/.pytest_cache,/path/.ruff_cache,/path/kics-results" \
+            --ci \
+            --no-progress
+
+      - name: Upload KICS SARIF
+        # Publication, not detection: the scan step above is the gate and already
+        # fails this job on findings. See the code-scanning note in the header.
+        if: always() && github.event.repository.private == false
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: kics-results/results.sarif
+          category: kics
+
+  secrets-trivy:
+    name: Secrets - Trivy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      security-events: write
+      actions: read # upload-sarif reads the workflow run via the Actions API
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            check.trivy.dev:443
+            get.trivy.dev:443
+            release-assets.githubusercontent.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Scan repository files for secrets
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # 0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: secret
+          severity: ${{ env.TRIVY_SEVERITY }}
+          exit-code: "1"
+          format: sarif
+          output: trivy-secrets.sarif
+          skip-dirs: ${{ env.TRIVY_SKIP_DIRS }}
+
+      - name: Upload Trivy secrets SARIF
+        # Publication, not detection: the scan step above is the gate and already
+        # fails this job on findings. See the code-scanning note in the header.
+        if: always() && github.event.repository.private == false
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: trivy-secrets.sarif
+          category: trivy-secrets
+
+  secrets-history-gitleaks:
+    name: Secrets History - Gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pull-requests: read # gitleaks-action lists PR commits via the Pulls API on pull_request
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            release-assets.githubusercontent.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Scan git history for leaked secrets
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          # gitleaks-action v2.3.9 (latest) still declares `runs.using:
+          # node20`, which GitHub forces to Node 24 from 2026-06-02. Opt in
+          # early, scoped to this step only. Remove once upstream ships a Node
+          # 24 release and the SHA pin is bumped.
+          FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # GITLEAKS_LICENSE is required only for organizations using the paid
+          # gitleaks-action license; safe to leave unset for a personal repo.
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: "false"
+          GITLEAKS_ENABLE_SUMMARY: "true"
+
+  dependency-review:
+    name: SCA - Dependency Review (PR)
+    runs-on: ubuntu-latest
+    # Requires the dependency graph plus GHAS on a private repository; see the
+    # code-scanning note in the header. Not a required status check.
+    if: github.event_name == 'pull_request' && github.event.repository.private == false
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            api.securityscorecards.dev:443
+            api.deps.dev:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Review new dependencies introduced by the pull request
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          comment-summary-in-pr: on-failure
+
+  workflow-lint:
+    name: Workflow Lint - actionlint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          # actionlint runs as a SHA256-digest-pinned Docker image, so its integrity is
+          # fixed. Docker Hub serves image layers from dynamic CDN IPs that egress-block
+          # cannot reliably allow, which made the pull fail intermittently (exit 125).
+          # Audit keeps egress recorded while letting the pinned image pull succeed.
+          egress-policy: audit
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Lint GitHub Actions workflows
+        uses: devops-actions/actionlint@ec02b36684b2f574f1d219ad0a43b082e46bf3e4 # pinned
+
+  sca-pip-audit:
+    name: SCA - pip-audit (Python deps)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install project runtime dependencies
+        # Editable install so pip-audit can skip the first-party package
+        # (appsec-rules-pack) via --skip-editable; runtime dependencies are
+        # still installed and audited.
+        run: python -m pip install -e .
+
+      - name: Audit Python dependencies
+        # Gate: pip-audit exits non-zero on any known vulnerability by default.
+        # --skip-editable excludes the first-party editable package (auditing
+        # our own build is meaningless). A CVE present only in a [dev]
+        # dependency with no fix must be recorded as a documented exception,
+        # never silenced with a blind --ignore-vuln.
+        run: |
+          python -m pip install pip-audit
+          python -m pip_audit --desc --skip-editable

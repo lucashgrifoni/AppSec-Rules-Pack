@@ -1,0 +1,90 @@
+# OpenSSF Scorecard
+#
+# Continuously scores the repository's security posture (branch protection,
+# token permissions, pinned dependencies, dangerous workflow patterns, signed
+# releases, and more) and publishes the results to GitHub code scanning.
+#
+# Repository prerequisites:
+#   - Public repositories: no setup; results can be published to the public
+#     OpenSSF REST API (`publish_results: true`) to earn a Scorecard badge.
+#   - Private repositories: set `publish_results: false`.
+#
+# Secrets: none (uses the short-lived GITHUB_TOKEN and OIDC via id-token).
+
+name: OpenSSF Scorecard
+
+on:
+  # Re-score whenever branch protection rules change.
+  branch_protection_rule:
+  push:
+    branches:
+      - main
+  schedule:
+    - cron: "0 4 * * 1"
+  workflow_dispatch:
+
+# Least-privilege default. The single `analysis` job declares the specific
+# scopes Scorecard needs, which override this.
+permissions:
+  contents: read
+
+concurrency:
+  group: scorecard-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      # Needed to upload SARIF results to code scanning.
+      security-events: write
+      # Needed to publish results and get a badge (OIDC).
+      id-token: write
+      contents: read
+      actions: read
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            api.deps.dev:443
+            api.osv.dev:443
+            api.scorecard.dev:443
+            www.bestpractices.dev:443
+            fulcio.sigstore.dev:443
+            rekor.sigstore.dev:443
+            tuf-repo-cdn.sigstore.dev:443
+            oss-fuzz-build-logs.storage.googleapis.com:443
+
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Run Scorecard analysis
+        uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          # Publish to the public OpenSSF API to enable the badge.
+          # Set to false on private repositories.
+          publish_results: true
+
+      - name: Upload Scorecard artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: scorecard-results
+          path: results.sarif
+          if-no-files-found: error
+          retention-days: 5
+
+      - name: Upload SARIF to code scanning
+        uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
+        with:
+          sarif_file: results.sarif
+          category: scorecard

@@ -1,0 +1,313 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: this workflow only needs to read the repository.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Lint, test, and validate rules
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project with dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Lint with ruff
+        run: python -m ruff check .
+
+      - name: Run tests with coverage gate
+        run: python -m pytest --cov=appsec_rules_pack --cov-report=term-missing
+
+      - name: Validate baseline rules pack (fail on warnings)
+        run: python -m appsec_rules_pack validate rules --require-examples --fail-on-warnings
+
+      - name: Build distribution artifacts
+        run: python -m build
+
+      - name: Verify distribution metadata
+        run: |
+          python -m pip install twine
+          python -m twine check dist/*
+
+  # `requires-python = ">=3.11"` claims 3.13 works, and nothing exercised it. Kept out of
+  # the matrix below so the two cross-platform check names stay stable for the ruleset.
+  python-next:
+    name: Python 3.13 compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install project with dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Validate baseline rules pack (fail on warnings)
+        run: python -m appsec_rules_pack validate rules --require-examples --fail-on-warnings
+
+  # `requires-python = ">=3.11"`: the oldest supported version gets its own job, with the
+  # latest dependencies; `min-deps` below runs it again with the dependency floors.
+  python-oldest:
+    name: Python 3.11 compatibility
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install project with dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Validate baseline rules pack (fail on warnings)
+        run: python -m appsec_rules_pack validate rules --require-examples --fail-on-warnings
+
+  # Separate job on purpose: the `validate` job above is the required status check in the
+  # `main-protection` ruleset, and adding a matrix to it would rename the check and
+  # silently break branch protection. This job guards platform portability instead.
+  cross-platform:
+    name: Cross-platform tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      # harden-runner's egress policy targets Linux runners; keep it where it applies
+      # instead of failing the Windows leg.
+      - name: Harden runner
+        if: runner.os == 'Linux'
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project with dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      # No coverage gate here: the `validate` job owns it. This leg exists to catch
+      # platform-dependent behaviour, such as subprocess output decoded with the
+      # machine's locale encoding instead of an explicit one.
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Validate baseline rules pack (fail on warnings)
+        run: python -m appsec_rules_pack validate rules --require-examples --fail-on-warnings
+
+  # Property-based harness (issue #32) with the bounded, derandomized `ci` budget. The
+  # normal test run already includes it with a small budget; this job searches longer and
+  # reports the coverage the harness reaches on its own.
+  property:
+    name: Property-based tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install project with dev dependencies
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run the property harness
+        env:
+          HYPOTHESIS_PROFILE: ci
+        run: >-
+          python -m pytest tests/property -p no:cacheprovider
+          --cov=appsec_rules_pack --cov-report=term-missing --cov-fail-under=0
+
+  # Coverage-guided fuzzing (Atheris/libFuzzer) of the loader and validator. It
+  # complements the property harness: libFuzzer mutates raw bytes guided by coverage.
+  # Atheris comes from a hash-locked requirements file (ADR-0007), and the run is
+  # bounded so the job stays predictable.
+  fuzz:
+    name: Fuzzing (Atheris)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the project and the hash-locked fuzzer
+        run: |
+          python -m pip install -e .
+          python -m pip install --require-hashes --only-binary :all: -r .github/fuzz/requirements.txt
+
+      - name: Fuzz the loader and validator for two minutes
+        run: |
+          mkdir -p "${RUNNER_TEMP}/corpus"
+          cp rules/*.yaml tests/fixtures/*/*.yaml "${RUNNER_TEMP}/corpus/"
+          python fuzz/fuzz_validate.py -max_total_time=120 -print_final_stats=1 \
+            "${RUNNER_TEMP}/corpus"
+
+  # The floors in pyproject.toml are what a downstream resolver may pick. This job
+  # installs exactly those versions and runs the suite, so a floor that breaks the CLI
+  # fails here first: typer 0.12.x once made every command exit 0 without validating,
+  # and typer below 0.16 could not render --help with click 8.3.
+  min-deps:
+    name: Minimum dependency versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Harden runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            api.github.com:443
+            pypi.org:443
+            files.pythonhosted.org:443
+
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          # The oldest supported Python, so the floors are tested where a resolver is most
+          # likely to pick them.
+          python-version: "3.11"
+
+      - name: Install the declared minimum runtime versions
+        run: >-
+          python -m pip install
+          "click==8.3.3" "jsonschema==4.21.0" "PyYAML==6.0.1" "typer==0.16.0"
+
+      - name: Install the project and test tools without upgrading runtime dependencies
+        run: |
+          python -m pip install --no-deps -e .
+          python -m pip install "pytest>=8,<10" "build>=1.2,<2" "hypothesis>=6.100,<7"
+          python -m pip check
+
+      - name: Run tests
+        run: python -m pytest
+
+      - name: Validate baseline rules pack (fail on warnings)
+        run: python -m appsec_rules_pack validate rules --require-examples --fail-on-warnings

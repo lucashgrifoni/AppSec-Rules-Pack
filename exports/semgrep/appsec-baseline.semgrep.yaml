@@ -1,0 +1,702 @@
+# Reference Semgrep scaffold derived from the AppSec Rules Pack (derivation only).
+# NOT a runnable ruleset: the source rules are engine-agnostic review rules with no
+# detection patterns (see ADR-0001). Replace each rule's placeholder pattern-regex
+# ('TODO-REPLACE-WITH-DETECTION-PATTERN') with a real detection before use. Only enabled rules are
+# emitted. Regenerate: appsec-rules export semgrep <rules> -o <out>.semgrep.yaml
+rules:
+- id: APPSEC-AUTHZ-001
+  message: Enforce server-side object authorization - Verify that every object access
+    is authorized on the server side and does not rely on client-provided identifiers
+    alone.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-AUTHZ-001
+    category: authorization
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-639
+    owasp-asvs:
+    - V8.2
+    owasp-api-top-10-2023:
+    - API1:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-INPUT-001
+  message: Validate untrusted input at boundaries - Require typed validation, length
+    limits, and allowlisted formats for externally supplied input before business
+    logic or storage.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-INPUT-001
+    category: input-validation
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-20
+    owasp-asvs:
+    - V2.2
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A05:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-INJECT-001
+  message: Prevent injection into interpreters and queries - Ensure untrusted data
+    is not concatenated into SQL, NoSQL, shell commands, command arguments, templates,
+    LDAP, XPath, log formats, or CI runner command channels without effective neutralization.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-INJECT-001
+    category: injection
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-89
+    - CWE-78
+    - CWE-88
+    owasp-asvs:
+    - V1.2
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A05:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-SSRF-001
+  message: Restrict user-influenced outbound requests - Guard server-side HTTP, DNS,
+    or metadata fetches influenced by untrusted input with allowlists and private-network
+    protections.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-SSRF-001
+    category: ssrf
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-918
+    owasp-asvs:
+    - V1.3
+    owasp-api-top-10-2023:
+    - API7:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-AUTHN-001
+  message: Enforce strong authentication and session integrity - Verify credentials,
+    multi-factor where required, and session tokens are validated server-side and
+    rotated on privilege change to prevent spoofing or fixation.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-AUTHN-001
+    category: authentication
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-287
+    - CWE-384
+    owasp-asvs:
+    - V6.3
+    - V7.2
+    owasp-api-top-10-2023:
+    - API2:2023
+    owasp-top-10-2025:
+    - A07:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-SECRETS-001
+  message: Keep secrets out of code, logs, and rules - Detect and prevent credentials,
+    tokens, private keys, session identifiers, and sensitive values from being committed
+    or logged.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-SECRETS-001
+    category: secrets
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-798
+    - CWE-532
+    owasp-asvs:
+    - V13.3
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A02:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-FILE-001
+  message: Harden file upload and file path handling - Validate file type, size, storage
+    location, and path handling before accepting or processing user-controlled files.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-FILE-001
+    category: file-handling
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-22
+    - CWE-434
+    owasp-asvs:
+    - V5.2
+    - V5.3
+    owasp-api-top-10-2023:
+    - API4:2023
+    - API8:2023
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-LOG-001
+  message: Log security events without leaking sensitive data - Record authentication,
+    authorization, and integrity-relevant events with enough context for detection
+    while redacting credentials, tokens, and personal data.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-LOG-001
+    category: logging
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-778
+    - CWE-532
+    owasp-asvs:
+    - V16.2
+    - V16.3
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A09:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-DEP-001
+  message: Manage known-vulnerable and unmaintained dependencies - Track direct and
+    transitive dependencies, remediate known-vulnerable versions, and avoid unmaintained
+    components that increase supply-chain risk.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-DEP-001
+    category: dependency-risk
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-1104
+    - CWE-1395
+    owasp-asvs:
+    - V15.2
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A03:2025
+    nist-ssdf:
+    - PW.4
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-CONFIG-001
+  message: Apply secure defaults and remove risky configuration - Ship hardened default
+    configuration, disable unused features and verbose errors, and keep environment-specific
+    settings outside the application artifact.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-CONFIG-001
+    category: configuration
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-16
+    - CWE-1188
+    - CWE-942
+    owasp-asvs:
+    - V13.4
+    - V3.4
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A02:2025
+    nist-ssdf:
+    - PW.9
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-SESSION-001
+  message: Harden session cookies and session lifecycle - Set secure session cookie
+    attributes, rotate identifiers on privilege change, and invalidate sessions on
+    logout to prevent hijacking and fixation.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-SESSION-001
+    category: authentication
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-614
+    - CWE-384
+    - CWE-613
+    owasp-asvs:
+    - V7.4
+    - V3.3
+    owasp-api-top-10-2023:
+    - API2:2023
+    owasp-top-10-2025:
+    - A07:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-XSS-001
+  message: Encode output to prevent cross-site scripting - Encode or escape untrusted
+    data for its output context so user-controlled values render as inert text rather
+    than executable markup or script.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-XSS-001
+    category: injection
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-79
+    - CWE-80
+    owasp-asvs:
+    - V1.2
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A05:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-CSRF-001
+  message: Protect state-changing requests against CSRF - Require anti-forgery tokens
+    or origin validation and a SameSite cookie policy so cookie-authenticated, state-changing
+    requests cannot be forged from another site.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-CSRF-001
+    category: csrf
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-352
+    owasp-asvs:
+    - V3.5
+    - V3.3
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-ENUM-001
+  message: Avoid user and account enumeration - Return uniform responses and timing
+    for authentication, registration, and password-reset flows so attackers cannot
+    discover whether an account exists.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-ENUM-001
+    category: authentication
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-204
+    - CWE-203
+    owasp-asvs:
+    - V6.3
+    owasp-api-top-10-2023:
+    - API2:2023
+    owasp-top-10-2025:
+    - A07:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-MSGAUTH-001
+  message: Verify authenticity of inbound webhooks and signed messages - Verify a
+    cryptographic signature or MAC on inbound webhooks and signed messages before
+    processing, and reject unsigned, mismatched, or replayed payloads.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-MSGAUTH-001
+    category: integrity
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-345
+    - CWE-347
+    owasp-asvs:
+    - V11.4
+    - V11.6
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A08:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-DATAEXPO-001
+  message: Return only the minimum required data - Shape responses to the fields the
+    consumer needs and mask or omit sensitive values, so APIs do not over-expose data
+    by serializing whole internal objects.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-DATAEXPO-001
+    category: data-exposure
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-213
+    owasp-asvs:
+    - V14.2
+    owasp-api-top-10-2023:
+    - API3:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-MASSASSIGN-001
+  message: Allowlist fields bound from request input - Bind only an explicit allowlist
+    of fields from request payloads to internal objects so clients cannot set privileged
+    or internal attributes via mass assignment.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-MASSASSIGN-001
+    category: input-validation
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-915
+    owasp-asvs:
+    - V2.2
+    owasp-api-top-10-2023:
+    - API3:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-REDIRECT-001
+  message: Validate redirect destinations against an allowlist - Restrict user-influenced
+    redirects to an allowlist of trusted destinations so the application cannot be
+    used to send users to attacker-controlled sites.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-REDIRECT-001
+    category: open-redirect
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-601
+    owasp-asvs:
+    - V3.7
+    owasp-api-top-10-2023:
+    - API8:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-RATELIMIT-001
+  message: Apply rate limiting and resource quotas - Enforce rate limits and resource
+    quotas on expensive, authentication, and abuse-prone endpoints so the application
+    resists brute force, scraping, and resource exhaustion.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-RATELIMIT-001
+    category: rate-limiting
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-770
+    - CWE-307
+    owasp-asvs:
+    - V2.4
+    owasp-api-top-10-2023:
+    - API4:2023
+    owasp-top-10-2025:
+    - A10:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-PWSTORE-001
+  message: Store passwords with an adaptive password hashing function - Verify that
+    stored passwords use a salted, computationally intensive password hashing function
+    such as Argon2id, scrypt, bcrypt, or PBKDF2, never a fast hash or reversible encryption.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-PWSTORE-001
+    category: authentication
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-916
+    - CWE-759
+    owasp-asvs:
+    - V11.4
+    owasp-top-10-2025:
+    - A04:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-AUTHZ-002
+  message: Enforce function-level authorization on privileged operations - Verify
+    that every administrative or privileged operation checks the caller's role or
+    permission on the server, so an authenticated user cannot call a function that
+    their role does not grant.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-AUTHZ-002
+    category: authorization
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-285
+    owasp-asvs:
+    - V8.2
+    owasp-api-top-10-2023:
+    - API5:2023
+    owasp-top-10-2025:
+    - A01:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-LLM-001
+  message: Keep untrusted content from acting as LLM instructions - Verify that user
+    input, retrieved documents, and tool output reach the model separately from the
+    system instructions, and that model output is validated before the application
+    acts on it, so an injected instruction cannot change what the feature does or
+    discloses.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-LLM-001
+    category: injection
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-1427
+    owasp-llm-top-10-2025:
+    - LLM01:2025
+    - LLM05:2025
+    - LLM07:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-LLM-002
+  message: Limit LLM tools and retrieval to the caller's permissions - Verify that
+    an LLM feature can call only allowlisted tools with the least privilege they need,
+    that each tool call and each retrieval runs with the end user's permissions rather
+    than the service's, and that sensitive actions need human approval.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-LLM-002
+    category: authorization
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-250
+    - CWE-441
+    owasp-asvs:
+    - V8.3
+    owasp-llm-top-10-2025:
+    - LLM06:2025
+    - LLM08:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-LOG-002
+  message: Keep an audit trail of access to sensitive records - Verify that reads
+    and changes of sensitive records leave an audit event saying who accessed which
+    record, when, and how, in a store that application users cannot alter, so access
+    can be investigated later.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-LOG-002
+    category: logging
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-778
+    owasp-asvs:
+    - V16.3
+    - V16.4
+    owasp-top-10-2025:
+    - A09:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-AUTHN-002
+  message: Validate federated sign-in responses - Verify that an application signing
+    users in through an external identity provider (OIDC, OAuth, or SAML) checks the
+    response before trusting it, so an attacker cannot forge, replay, or redirect
+    a sign-in to become another user.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-AUTHN-002
+    category: authentication
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-287
+    - CWE-347
+    owasp-asvs:
+    - V10.2
+    - V10.5
+    owasp-api-top-10-2023:
+    - API2:2023
+    owasp-top-10-2025:
+    - A07:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-AUTHN-003
+  message: Issue unguessable, expiring, audience-bound tokens - Verify that API keys,
+    service tokens, and self-contained tokens are generated with a secure random source,
+    expire, and are accepted only after their signature, algorithm, audience, and
+    validity period are checked.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-AUTHN-003
+    category: authentication
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-330
+    - CWE-613
+    owasp-asvs:
+    - V9.1
+    - V9.2
+    - V11.5
+    owasp-api-top-10-2023:
+    - API2:2023
+    owasp-top-10-2025:
+    - A07:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-AUTHZ-003
+  message: Require a second person for high-risk approvals - Verify that high-risk
+    business actions (payments, privilege grants, data exports, policy overrides)
+    follow their workflow on the server, and that the person who requests an approval
+    cannot approve it.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-AUTHZ-003
+    category: authorization
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-841
+    owasp-asvs:
+    - V2.3
+    owasp-api-top-10-2023:
+    - API6:2023
+    owasp-top-10-2025:
+    - A06:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-DATAREST-001
+  message: Protect sensitive data in storage and caches - Verify that sensitive records
+    are encrypted where they are stored, are not left in browser or shared caches,
+    and are deleted when they are no longer needed.
+  severity: WARNING
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-DATAREST-001
+    category: data-exposure
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-311
+    - CWE-312
+    - CWE-525
+    owasp-asvs:
+    - V14.2
+    - V14.3
+    owasp-top-10-2025:
+    - A04:2025
+    nist-ssdf:
+    - PW.1
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN
+- id: APPSEC-DESER-001
+  message: Parse untrusted data only with safe parsers - Verify that data from outside
+    the trust boundary is never deserialized with a format that can create arbitrary
+    objects, and that XML parsers have external entities disabled.
+  severity: ERROR
+  languages:
+  - generic
+  metadata:
+    source-rule: APPSEC-DESER-001
+    category: integrity
+    status: enabled
+    scaffold: 'Non-runnable: replace pattern-regex with a real detection before use.'
+    cwe:
+    - CWE-502
+    - CWE-611
+    owasp-asvs:
+    - V1.5
+    owasp-top-10-2025:
+    - A08:2025
+    nist-ssdf:
+    - PW.5
+  pattern-regex: TODO-REPLACE-WITH-DETECTION-PATTERN

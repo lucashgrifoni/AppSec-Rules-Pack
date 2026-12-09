@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 230" width="880" height="230" role="img" aria-labelledby="t d">
+  <title id="t">AppSec Rules Pack workflow</title>
+  <desc id="d">A rules pack is validated with appsec-rules validate. init-review turns the pack into a review record for one service; appsec-rules review checks the filled record and writes a JSON report that a CI gate reads.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .box{fill:#ffffff;stroke:#cbd5e1;stroke-width:1.5}
+      .pack{fill:#eef2ff;stroke:#6366f1;stroke-width:1.5}
+      .gate{fill:#ecfdf5;stroke:#10b981;stroke-width:1.5}
+      .h{font:600 15px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#0f172a}
+      .s{font:12.5px -apple-system,Segoe UI,Helvetica,Arial,sans-serif;fill:#475569}
+      .c{font:12px ui-monospace,SFMono-Regular,Consolas,monospace;fill:#334155}
+      .l{stroke:#475569;stroke-width:1.5;fill:none;marker-end:url(#a)}
+    </style>
+  </defs>
+  <rect width="880" height="230" rx="12" fill="#f8fafc"/>
+
+  <rect class="pack" x="24" y="76" width="170" height="78" rx="10"/>
+  <text class="h" x="109" y="106" text-anchor="middle">Rules pack</text>
+  <text class="s" x="109" y="126" text-anchor="middle">YAML, 29 baseline rules</text>
+  <text class="s" x="109" y="143" text-anchor="middle">or your own</text>
+
+  <rect class="box" x="300" y="16" width="190" height="64" rx="10"/>
+  <text class="h" x="395" y="44" text-anchor="middle">Validation report</text>
+  <text class="s" x="395" y="63" text-anchor="middle">is the pack well formed?</text>
+
+  <rect class="box" x="300" y="150" width="190" height="64" rx="10"/>
+  <text class="h" x="395" y="178" text-anchor="middle">Review record</text>
+  <text class="s" x="395" y="197" text-anchor="middle">one service, every rule</text>
+
+  <rect class="box" x="560" y="150" width="140" height="64" rx="10"/>
+  <text class="h" x="630" y="178" text-anchor="middle">JSON report</text>
+  <text class="s" x="630" y="197" text-anchor="middle">open rules counted</text>
+
+  <rect class="gate" x="740" y="150" width="116" height="64" rx="10"/>
+  <text class="h" x="798" y="178" text-anchor="middle">CI gate</text>
+  <text class="s" x="798" y="197" text-anchor="middle">your policy</text>
+
+  <path class="l" d="M194 100 C 240 100, 250 48, 296 48"/>
+  <text class="c" x="206" y="58">validate</text>
+
+  <path class="l" d="M194 130 C 240 130, 250 182, 296 182"/>
+  <text class="c" x="206" y="200">init-review</text>
+
+  <path class="l" d="M490 182 L 556 182"/>
+  <text class="c" x="497" y="172">review</text>
+
+  <path class="l" d="M700 182 L 736 182"/>
+</svg>

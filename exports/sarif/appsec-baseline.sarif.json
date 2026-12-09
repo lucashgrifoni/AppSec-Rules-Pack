@@ -1,0 +1,1127 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "AppSec Rules Pack",
+          "informationUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+          "version": "0.10.0",
+          "rules": [
+            {
+              "id": "APPSEC-AUTHZ-001",
+              "name": "APPSEC-AUTHZ-001",
+              "shortDescription": {
+                "text": "Enforce server-side object authorization"
+              },
+              "fullDescription": {
+                "text": "Verify that every object access is authorized on the server side and does not rely on client-provided identifiers alone."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "CWE-639"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-639"
+                ],
+                "owasp-asvs": [
+                  "V8.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API1:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-INPUT-001",
+              "name": "APPSEC-INPUT-001",
+              "shortDescription": {
+                "text": "Validate untrusted input at boundaries"
+              },
+              "fullDescription": {
+                "text": "Require typed validation, length limits, and allowlisted formats for externally supplied input before business logic or storage."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "input-validation",
+                  "CWE-20"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-20"
+                ],
+                "owasp-asvs": [
+                  "V2.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A05:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-INJECT-001",
+              "name": "APPSEC-INJECT-001",
+              "shortDescription": {
+                "text": "Prevent injection into interpreters and queries"
+              },
+              "fullDescription": {
+                "text": "Ensure untrusted data is not concatenated into SQL, NoSQL, shell commands, command arguments, templates, LDAP, XPath, log formats, or CI runner command channels without effective neutralization."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "injection",
+                  "CWE-89",
+                  "CWE-78",
+                  "CWE-88"
+                ],
+                "security-severity": "9.5",
+                "cwe": [
+                  "CWE-89",
+                  "CWE-78",
+                  "CWE-88"
+                ],
+                "owasp-asvs": [
+                  "V1.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A05:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-SSRF-001",
+              "name": "APPSEC-SSRF-001",
+              "shortDescription": {
+                "text": "Restrict user-influenced outbound requests"
+              },
+              "fullDescription": {
+                "text": "Guard server-side HTTP, DNS, or metadata fetches influenced by untrusted input with allowlists and private-network protections."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "ssrf",
+                  "CWE-918"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-918"
+                ],
+                "owasp-asvs": [
+                  "V1.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API7:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-AUTHN-001",
+              "name": "APPSEC-AUTHN-001",
+              "shortDescription": {
+                "text": "Enforce strong authentication and session integrity"
+              },
+              "fullDescription": {
+                "text": "Verify credentials, multi-factor where required, and session tokens are validated server-side and rotated on privilege change to prevent spoofing or fixation."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authentication",
+                  "CWE-287",
+                  "CWE-384"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-287",
+                  "CWE-384"
+                ],
+                "owasp-asvs": [
+                  "V6.3",
+                  "V7.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API2:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A07:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-SECRETS-001",
+              "name": "APPSEC-SECRETS-001",
+              "shortDescription": {
+                "text": "Keep secrets out of code, logs, and rules"
+              },
+              "fullDescription": {
+                "text": "Detect and prevent credentials, tokens, private keys, session identifiers, and sensitive values from being committed or logged."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "secrets",
+                  "CWE-798",
+                  "CWE-532"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-798",
+                  "CWE-532"
+                ],
+                "owasp-asvs": [
+                  "V13.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A02:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-FILE-001",
+              "name": "APPSEC-FILE-001",
+              "shortDescription": {
+                "text": "Harden file upload and file path handling"
+              },
+              "fullDescription": {
+                "text": "Validate file type, size, storage location, and path handling before accepting or processing user-controlled files."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "file-handling",
+                  "CWE-22",
+                  "CWE-434"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-22",
+                  "CWE-434"
+                ],
+                "owasp-asvs": [
+                  "V5.2",
+                  "V5.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API4:2023",
+                  "API8:2023"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-LOG-001",
+              "name": "APPSEC-LOG-001",
+              "shortDescription": {
+                "text": "Log security events without leaking sensitive data"
+              },
+              "fullDescription": {
+                "text": "Record authentication, authorization, and integrity-relevant events with enough context for detection while redacting credentials, tokens, and personal data."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "logging",
+                  "CWE-778",
+                  "CWE-532"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-778",
+                  "CWE-532"
+                ],
+                "owasp-asvs": [
+                  "V16.2",
+                  "V16.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A09:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-DEP-001",
+              "name": "APPSEC-DEP-001",
+              "shortDescription": {
+                "text": "Manage known-vulnerable and unmaintained dependencies"
+              },
+              "fullDescription": {
+                "text": "Track direct and transitive dependencies, remediate known-vulnerable versions, and avoid unmaintained components that increase supply-chain risk."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "dependency-risk",
+                  "CWE-1104",
+                  "CWE-1395"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-1104",
+                  "CWE-1395"
+                ],
+                "owasp-asvs": [
+                  "V15.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A03:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.4"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-CONFIG-001",
+              "name": "APPSEC-CONFIG-001",
+              "shortDescription": {
+                "text": "Apply secure defaults and remove risky configuration"
+              },
+              "fullDescription": {
+                "text": "Ship hardened default configuration, disable unused features and verbose errors, and keep environment-specific settings outside the application artifact."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "configuration",
+                  "CWE-16",
+                  "CWE-1188",
+                  "CWE-942"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-16",
+                  "CWE-1188",
+                  "CWE-942"
+                ],
+                "owasp-asvs": [
+                  "V13.4",
+                  "V3.4"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A02:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.9"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-SESSION-001",
+              "name": "APPSEC-SESSION-001",
+              "shortDescription": {
+                "text": "Harden session cookies and session lifecycle"
+              },
+              "fullDescription": {
+                "text": "Set secure session cookie attributes, rotate identifiers on privilege change, and invalidate sessions on logout to prevent hijacking and fixation."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authentication",
+                  "CWE-614",
+                  "CWE-384",
+                  "CWE-613"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-614",
+                  "CWE-384",
+                  "CWE-613"
+                ],
+                "owasp-asvs": [
+                  "V7.4",
+                  "V3.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API2:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A07:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-XSS-001",
+              "name": "APPSEC-XSS-001",
+              "shortDescription": {
+                "text": "Encode output to prevent cross-site scripting"
+              },
+              "fullDescription": {
+                "text": "Encode or escape untrusted data for its output context so user-controlled values render as inert text rather than executable markup or script."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "injection",
+                  "CWE-79",
+                  "CWE-80"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-79",
+                  "CWE-80"
+                ],
+                "owasp-asvs": [
+                  "V1.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A05:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-CSRF-001",
+              "name": "APPSEC-CSRF-001",
+              "shortDescription": {
+                "text": "Protect state-changing requests against CSRF"
+              },
+              "fullDescription": {
+                "text": "Require anti-forgery tokens or origin validation and a SameSite cookie policy so cookie-authenticated, state-changing requests cannot be forged from another site."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "csrf",
+                  "CWE-352"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-352"
+                ],
+                "owasp-asvs": [
+                  "V3.5",
+                  "V3.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-ENUM-001",
+              "name": "APPSEC-ENUM-001",
+              "shortDescription": {
+                "text": "Avoid user and account enumeration"
+              },
+              "fullDescription": {
+                "text": "Return uniform responses and timing for authentication, registration, and password-reset flows so attackers cannot discover whether an account exists."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authentication",
+                  "CWE-204",
+                  "CWE-203"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-204",
+                  "CWE-203"
+                ],
+                "owasp-asvs": [
+                  "V6.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API2:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A07:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-MSGAUTH-001",
+              "name": "APPSEC-MSGAUTH-001",
+              "shortDescription": {
+                "text": "Verify authenticity of inbound webhooks and signed messages"
+              },
+              "fullDescription": {
+                "text": "Verify a cryptographic signature or MAC on inbound webhooks and signed messages before processing, and reject unsigned, mismatched, or replayed payloads."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "integrity",
+                  "CWE-345",
+                  "CWE-347"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-345",
+                  "CWE-347"
+                ],
+                "owasp-asvs": [
+                  "V11.4",
+                  "V11.6"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A08:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-DATAEXPO-001",
+              "name": "APPSEC-DATAEXPO-001",
+              "shortDescription": {
+                "text": "Return only the minimum required data"
+              },
+              "fullDescription": {
+                "text": "Shape responses to the fields the consumer needs and mask or omit sensitive values, so APIs do not over-expose data by serializing whole internal objects."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "data-exposure",
+                  "CWE-213"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-213"
+                ],
+                "owasp-asvs": [
+                  "V14.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API3:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-MASSASSIGN-001",
+              "name": "APPSEC-MASSASSIGN-001",
+              "shortDescription": {
+                "text": "Allowlist fields bound from request input"
+              },
+              "fullDescription": {
+                "text": "Bind only an explicit allowlist of fields from request payloads to internal objects so clients cannot set privileged or internal attributes via mass assignment."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "input-validation",
+                  "CWE-915"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-915"
+                ],
+                "owasp-asvs": [
+                  "V2.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API3:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-REDIRECT-001",
+              "name": "APPSEC-REDIRECT-001",
+              "shortDescription": {
+                "text": "Validate redirect destinations against an allowlist"
+              },
+              "fullDescription": {
+                "text": "Restrict user-influenced redirects to an allowlist of trusted destinations so the application cannot be used to send users to attacker-controlled sites."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "open-redirect",
+                  "CWE-601"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-601"
+                ],
+                "owasp-asvs": [
+                  "V3.7"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API8:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-RATELIMIT-001",
+              "name": "APPSEC-RATELIMIT-001",
+              "shortDescription": {
+                "text": "Apply rate limiting and resource quotas"
+              },
+              "fullDescription": {
+                "text": "Enforce rate limits and resource quotas on expensive, authentication, and abuse-prone endpoints so the application resists brute force, scraping, and resource exhaustion."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "rate-limiting",
+                  "CWE-770",
+                  "CWE-307"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-770",
+                  "CWE-307"
+                ],
+                "owasp-asvs": [
+                  "V2.4"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API4:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A10:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-PWSTORE-001",
+              "name": "APPSEC-PWSTORE-001",
+              "shortDescription": {
+                "text": "Store passwords with an adaptive password hashing function"
+              },
+              "fullDescription": {
+                "text": "Verify that stored passwords use a salted, computationally intensive password hashing function such as Argon2id, scrypt, bcrypt, or PBKDF2, never a fast hash or reversible encryption."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authentication",
+                  "CWE-916",
+                  "CWE-759"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-916",
+                  "CWE-759"
+                ],
+                "owasp-asvs": [
+                  "V11.4"
+                ],
+                "owasp-top-10-2025": [
+                  "A04:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-AUTHZ-002",
+              "name": "APPSEC-AUTHZ-002",
+              "shortDescription": {
+                "text": "Enforce function-level authorization on privileged operations"
+              },
+              "fullDescription": {
+                "text": "Verify that every administrative or privileged operation checks the caller's role or permission on the server, so an authenticated user cannot call a function that their role does not grant."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "CWE-285"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-285"
+                ],
+                "owasp-asvs": [
+                  "V8.2"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API5:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A01:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-LLM-001",
+              "name": "APPSEC-LLM-001",
+              "shortDescription": {
+                "text": "Keep untrusted content from acting as LLM instructions"
+              },
+              "fullDescription": {
+                "text": "Verify that user input, retrieved documents, and tool output reach the model separately from the system instructions, and that model output is validated before the application acts on it, so an injected instruction cannot change what the feature does or discloses."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "injection",
+                  "CWE-1427"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-1427"
+                ],
+                "owasp-llm-top-10-2025": [
+                  "LLM01:2025",
+                  "LLM05:2025",
+                  "LLM07:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-LLM-002",
+              "name": "APPSEC-LLM-002",
+              "shortDescription": {
+                "text": "Limit LLM tools and retrieval to the caller's permissions"
+              },
+              "fullDescription": {
+                "text": "Verify that an LLM feature can call only allowlisted tools with the least privilege they need, that each tool call and each retrieval runs with the end user's permissions rather than the service's, and that sensitive actions need human approval."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "CWE-250",
+                  "CWE-441"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-250",
+                  "CWE-441"
+                ],
+                "owasp-asvs": [
+                  "V8.3"
+                ],
+                "owasp-llm-top-10-2025": [
+                  "LLM06:2025",
+                  "LLM08:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-LOG-002",
+              "name": "APPSEC-LOG-002",
+              "shortDescription": {
+                "text": "Keep an audit trail of access to sensitive records"
+              },
+              "fullDescription": {
+                "text": "Verify that reads and changes of sensitive records leave an audit event saying who accessed which record, when, and how, in a store that application users cannot alter, so access can be investigated later."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "logging",
+                  "CWE-778"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-778"
+                ],
+                "owasp-asvs": [
+                  "V16.3",
+                  "V16.4"
+                ],
+                "owasp-top-10-2025": [
+                  "A09:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-AUTHN-002",
+              "name": "APPSEC-AUTHN-002",
+              "shortDescription": {
+                "text": "Validate federated sign-in responses"
+              },
+              "fullDescription": {
+                "text": "Verify that an application signing users in through an external identity provider (OIDC, OAuth, or SAML) checks the response before trusting it, so an attacker cannot forge, replay, or redirect a sign-in to become another user."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authentication",
+                  "CWE-287",
+                  "CWE-347"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-287",
+                  "CWE-347"
+                ],
+                "owasp-asvs": [
+                  "V10.2",
+                  "V10.5"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API2:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A07:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-AUTHN-003",
+              "name": "APPSEC-AUTHN-003",
+              "shortDescription": {
+                "text": "Issue unguessable, expiring, audience-bound tokens"
+              },
+              "fullDescription": {
+                "text": "Verify that API keys, service tokens, and self-contained tokens are generated with a secure random source, expire, and are accepted only after their signature, algorithm, audience, and validity period are checked."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authentication",
+                  "CWE-330",
+                  "CWE-613"
+                ],
+                "security-severity": "8.0",
+                "cwe": [
+                  "CWE-330",
+                  "CWE-613"
+                ],
+                "owasp-asvs": [
+                  "V9.1",
+                  "V9.2",
+                  "V11.5"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API2:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A07:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-AUTHZ-003",
+              "name": "APPSEC-AUTHZ-003",
+              "shortDescription": {
+                "text": "Require a second person for high-risk approvals"
+              },
+              "fullDescription": {
+                "text": "Verify that high-risk business actions (payments, privilege grants, data exports, policy overrides) follow their workflow on the server, and that the person who requests an approval cannot approve it."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "authorization",
+                  "CWE-841"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-841"
+                ],
+                "owasp-asvs": [
+                  "V2.3"
+                ],
+                "owasp-api-top-10-2023": [
+                  "API6:2023"
+                ],
+                "owasp-top-10-2025": [
+                  "A06:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-DATAREST-001",
+              "name": "APPSEC-DATAREST-001",
+              "shortDescription": {
+                "text": "Protect sensitive data in storage and caches"
+              },
+              "fullDescription": {
+                "text": "Verify that sensitive records are encrypted where they are stored, are not left in browser or shared caches, and are deleted when they are no longer needed."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "warning"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "data-exposure",
+                  "CWE-311",
+                  "CWE-312",
+                  "CWE-525"
+                ],
+                "security-severity": "5.0",
+                "cwe": [
+                  "CWE-311",
+                  "CWE-312",
+                  "CWE-525"
+                ],
+                "owasp-asvs": [
+                  "V14.2",
+                  "V14.3"
+                ],
+                "owasp-top-10-2025": [
+                  "A04:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.1"
+                ]
+              }
+            },
+            {
+              "id": "APPSEC-DESER-001",
+              "name": "APPSEC-DESER-001",
+              "shortDescription": {
+                "text": "Parse untrusted data only with safe parsers"
+              },
+              "fullDescription": {
+                "text": "Verify that data from outside the trust boundary is never deserialized with a format that can create arbitrary objects, and that XML parsers have external entities disabled."
+              },
+              "helpUri": "https://github.com/lucashgrifoni/AppSec-Rules-Pack",
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "integrity",
+                  "CWE-502",
+                  "CWE-611"
+                ],
+                "security-severity": "9.5",
+                "cwe": [
+                  "CWE-502",
+                  "CWE-611"
+                ],
+                "owasp-asvs": [
+                  "V1.5"
+                ],
+                "owasp-top-10-2025": [
+                  "A08:2025"
+                ],
+                "nist-ssdf": [
+                  "PW.5"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "results": []
+    }
+  ]
+}
