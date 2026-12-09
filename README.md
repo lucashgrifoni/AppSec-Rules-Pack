@@ -48,6 +48,23 @@ appsec-rules init-review appsec-baseline.yaml review.yaml --subject payments-api
 appsec-rules review appsec-baseline.yaml review.yaml --fail-on-warnings
 ```
 
+## See it run
+
+The [worked record](https://github.com/lucashgrifoni/AppSec-Rules-Pack/blob/main/examples/review/README.md)
+reviews a fictional payments API against the 29 rules. One rule is not met and stays
+open for your gate, one has an exception with an owner and an expiry date, and nine do
+not apply:
+
+![Review of the payments-api record: 18 met, 1 not met, 9 not applicable, 1 excepted; review passed with exit 0](https://raw.githubusercontent.com/lucashgrifoni/AppSec-Rules-Pack/main/docs/assets/review-demo.svg)
+
+Drop the evidence from a rule marked met, or check the record after its exception expires,
+and the review fails with the line and column of each error:
+
+![The same record with a met rule that cites no evidence and an expired exception: review failed with 2 errors](https://raw.githubusercontent.com/lucashgrifoni/AppSec-Rules-Pack/main/docs/assets/review-errors.svg)
+
+Both captures are real CLI output. [Recreate them](https://github.com/lucashgrifoni/AppSec-Rules-Pack/blob/main/docs/assets/record-review-demo.py)
+from a source checkout with `python docs/assets/record-review-demo.py`.
+
 ## What you get
 
 | | |
