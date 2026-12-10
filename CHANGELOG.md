@@ -11,6 +11,11 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+## v1.1.2 - 2026-12-10
+
+A patch with fixes from an end-user validation of 1.1.1. No change to the schemas, the
+reports, the issue codes, or the baseline (pack 0.10.0).
+
 ### Fixed
 
 - Text output no longer aborts with a `UnicodeEncodeError` traceback when it goes to a

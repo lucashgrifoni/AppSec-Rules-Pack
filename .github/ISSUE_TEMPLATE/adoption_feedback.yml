@@ -14,7 +14,7 @@ body:
     attributes:
       label: Version
       description: Output of `appsec-rules --version`.
-      placeholder: appsec-rules 1.1.1
+      placeholder: appsec-rules 1.1.2
     validations:
       required: true
   - type: dropdown

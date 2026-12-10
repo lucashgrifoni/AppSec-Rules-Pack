@@ -39,7 +39,7 @@ permissions:
   contents: read
 
 env:
-  APPSEC_RULES_VERSION: "1.1.1"
+  APPSEC_RULES_VERSION: "1.1.2"
 
 jobs:
   appsec-rules:
@@ -186,7 +186,7 @@ output, or a CLI that cannot be started, fails the gate. Successfully starting t
 process is not treated as a passing pack.
 
 ```bash
-python -m pip install "appsec-rules-pack==1.1.1"   # pin a reviewed release
+python -m pip install "appsec-rules-pack==1.1.2"   # pin a reviewed release
 python examples/validation_gate.py rules --require-examples --fail-on-warnings
 ```
 
@@ -205,7 +205,7 @@ Real results against the repository fixtures:
 The same steps on Windows, verifying offline against the release's provenance bundle:
 
 ```powershell
-$version = "1.1.1"
+$version = "1.1.2"
 $tag = "v$version"
 $repo = "lucashgrifoni/AppSec-Rules-Pack"
 python -m pip install "appsec-rules-pack==$version"
