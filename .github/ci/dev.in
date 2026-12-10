@@ -1,0 +1,14 @@
+# Runtime and dev dependencies of the package, for the CI test, lint, and build jobs.
+# Keep in step with [project.dependencies] and the dev extra in pyproject.toml; the
+# jobs run `pip check` after installing, so a missing dependency fails them.
+# Locked with hashes in dev.txt:
+#   uv pip compile .github/ci/dev.in --generate-hashes --universal --python-version 3.11 -o .github/ci/dev.txt
+click>=8.3.3
+jsonschema>=4.21,<5
+PyYAML>=6.0.1,<7
+typer>=0.16,<1
+build>=1.2,<2
+hypothesis>=6.100,<7
+pytest>=8,<10
+pytest-cov>=5,<8
+ruff>=0.5,<1

@@ -1,6 +1,6 @@
 # ADR-0007: Lock the release toolchain with hashes; keep ranges everywhere else
 
-- **Status:** Accepted
+- **Status:** Accepted; the test-job part is superseded by [ADR-0011](0011-hash-locked-ci-installs.md)
 - **Date:** 2026-10-05
 - **Related:** [ADR-0003](0003-release-provenance.md), issue #26
 

@@ -1,0 +1,4 @@
+# Semgrep, for the SAST scan and the executable-rule fixtures. Review a version bump together with the fixtures in rules/semgrep.
+# Locked with hashes in semgrep.txt:
+#   uv pip compile .github/ci/semgrep.in --generate-hashes --universal --python-version 3.11 -o .github/ci/semgrep.txt
+semgrep==1.179.0

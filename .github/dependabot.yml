@@ -17,6 +17,24 @@ updates:
       prefix: "deps"
       include: "scope"
 
+  # Hash-locked tools and dependency sets the CI jobs install (.github/ci/*.in, compiled
+  # to *.txt with hashes). Weekly bumps keep CI close to the versions a user resolves.
+  - package-ecosystem: "pip"
+    directory: "/.github/ci"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:20"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "python"
+      - "security"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+
   # GitHub Actions: refresh SHA pins through reviewable pull requests.
   - package-ecosystem: "github-actions"
     directory: "/"

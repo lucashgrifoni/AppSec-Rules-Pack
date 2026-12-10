@@ -11,6 +11,13 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### CI
+
+- Every `pip install` in the workflows installs from a hash-locked file in `.github/ci/`,
+  and the package itself with `--no-deps -e .` and `pip check`. Dependabot bumps the locks
+  weekly. `pip-audit` audits the locked runtime set. OpenSSF Scorecard Pinned-Dependencies
+  goes from 7 to 10 ([ADR-0011](docs/adr/0011-hash-locked-ci-installs.md)).
+
 ## v1.2.0 - 2026-12-10
 
 A minor release from the second end-user validation. No change to the schemas, the report

@@ -48,7 +48,9 @@ jobs:
           cache: pip
 
       - name: Install project
-        run: python -m pip install -e .
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/ci/runtime.txt
+          python -m pip install --no-deps -e .
 
       - name: Produce validation report (JSON)
         run: python -m appsec_rules_pack validate rules --format json > validation.json
