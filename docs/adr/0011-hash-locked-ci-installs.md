@@ -32,7 +32,10 @@ itself can be installed from the checkout once its dependencies come from a lock
   so a dependency added to `pyproject.toml` and missing from a lock fails the job.
 - `pip-audit` audits `runtime.txt` itself (`--require-hashes --disable-pip`), the exact
   runtime set CI tests.
-- Dependabot opens weekly pull requests for `.github/ci`, and each runs the full CI.
+- Dependabot opens weekly pull requests for `.github/ci` with `lockfile-only`, so it
+  updates the compiled locks and never the `.in` files: their ranges mirror
+  `pyproject.toml`, and `min-deps.in` pins the declared floors. Each pull request runs the
+  full CI.
 - The release toolchain lock of ADR-0007 is unchanged.
 
 ## Alternatives considered
