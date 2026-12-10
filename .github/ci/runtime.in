@@ -1,0 +1,7 @@
+# Runtime dependencies of the package, for the policy gate and the dependency audit.
+# Keep in step with [project.dependencies] in pyproject.toml. Locked with hashes in runtime.txt:
+#   uv pip compile .github/ci/runtime.in --generate-hashes --universal --python-version 3.11 -o .github/ci/runtime.txt
+click>=8.3.3
+jsonschema>=4.21,<5
+PyYAML>=6.0.1,<7
+typer>=0.16,<1

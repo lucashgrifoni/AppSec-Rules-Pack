@@ -1,0 +1,4 @@
+# Bandit, for the SAST job.
+# Locked with hashes in bandit.txt:
+#   uv pip compile .github/ci/bandit.in --generate-hashes --universal --python-version 3.11 -o .github/ci/bandit.txt
+bandit

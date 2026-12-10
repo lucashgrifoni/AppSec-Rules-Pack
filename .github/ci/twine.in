@@ -1,0 +1,4 @@
+# twine, for the distribution metadata check.
+# Locked with hashes in twine.txt:
+#   uv pip compile .github/ci/twine.in --generate-hashes --universal --python-version 3.11 -o .github/ci/twine.txt
+twine

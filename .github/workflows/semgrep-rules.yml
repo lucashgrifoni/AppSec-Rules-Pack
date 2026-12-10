@@ -44,10 +44,12 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      # This engine is a CI-only tool, not a validator dependency. Review upgrades
-      # together with the positive and negative fixtures before changing the pin.
+      # This engine is a CI-only tool, not a validator dependency. Its version is pinned
+      # in .github/ci/semgrep.in; review an upgrade together with the positive and
+      # negative fixtures, which this workflow runs on the upgrade's pull request.
       - name: Install tested Semgrep version
-        run: python -m pip install "semgrep==1.179.0"
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/ci/semgrep.txt
 
       - name: Test executable rule fixtures
         run: >-

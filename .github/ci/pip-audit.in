@@ -1,0 +1,4 @@
+# pip-audit, for the dependency audit job.
+# Locked with hashes in pip-audit.txt:
+#   uv pip compile .github/ci/pip-audit.in --generate-hashes --universal --python-version 3.11 -o .github/ci/pip-audit.txt
+pip-audit
