@@ -5,6 +5,7 @@ import json
 import os
 import re
 import stat
+import sys
 from enum import StrEnum
 from importlib import resources
 from pathlib import Path
@@ -158,6 +159,19 @@ def _format_file_issue(display: str, issue: ValidationIssue) -> str:
     return f"{display}: {_format_issue(issue)}"
 
 
+_PLAIN_ARG = re.compile(r"[\w./\\:+-]+")
+
+
+def _command_arg(value: object) -> str:
+    """Quote a path for a copy-paste command hint when it holds spaces or shell syntax.
+
+    Double quotes work for such paths in bash, zsh, cmd, and PowerShell alike.
+    """
+
+    text = str(value)
+    return text if _PLAIN_ARG.fullmatch(text) else f'"{text}"'
+
+
 def _write_document(output: Path, document: str, inputs: tuple[Path, ...] = ()) -> None:
     """Write a derived document, reporting write failures as an actionable CLI error.
 
@@ -173,6 +187,14 @@ def _write_document(output: Path, document: str, inputs: tuple[Path, ...] = ()) 
         typer.echo(
             f"Write failed: {output} is one of the input rules files; "
             "choose a different output path.",
+            err=True,
+        )
+        raise typer.Exit(code=1)
+
+    if output.is_dir():
+        typer.echo(
+            f"Write failed: cannot write to {output}: it is a directory; "
+            "give a file path for the output.",
             err=True,
         )
         raise typer.Exit(code=1)
@@ -302,6 +324,22 @@ VersionOpt = Annotated[
 @app.callback()
 def main(version: VersionOpt = False) -> None:
     """Run AppSec rules pack commands."""
+
+    _tolerate_output_encoding()
+
+
+def _tolerate_output_encoding() -> None:
+    """Escape characters the output encoding cannot hold instead of crashing.
+
+    On Windows, a pipe or a redirect uses the ANSI code page (cp1252 on most systems).
+    A message that repeats a record value or a path outside that code page used to
+    abort the command with a UnicodeEncodeError traceback.
+    """
+
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="backslashreplace")
 
 
 def _build_report(
@@ -737,7 +775,7 @@ def init(
     )
     _write_document(path, document)
     typer.echo(
-        f"Wrote a starter pack to {path}. Next: appsec-rules validate {path} "
+        f"Wrote a starter pack to {path}. Next: appsec-rules validate {_command_arg(path)} "
         "--require-examples --fail-on-warnings"
     )
 
@@ -909,5 +947,6 @@ def init_review(
     _write_document(path, document, (pack,))
     typer.echo(
         f"Wrote a review record with {_plural(len(check.outcomes), 'rule', 'rules')} to {path}. "
-        f"Next: fill it in, then appsec-rules review {pack} {path} --fail-on-warnings"
+        f"Next: fill it in, then appsec-rules review {_command_arg(pack)} {_command_arg(path)} "
+        "--fail-on-warnings"
     )

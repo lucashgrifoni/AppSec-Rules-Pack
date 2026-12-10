@@ -11,10 +11,23 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### Fixed
+
+- Text output no longer aborts with a `UnicodeEncodeError` traceback when it goes to a
+  stream whose encoding lacks a character in a message, such as a pipe or a redirect on
+  Windows (cp1252) and a rule id or path in Chinese. The character is printed as an escape.
+- `--output` pointing at a directory says it is a directory. On Windows it said
+  "Permission denied".
+- The "Next:" hints of `init` and `init-review` quote paths that hold spaces, so the
+  command can be pasted as printed.
+
 ### Documentation
 
 - The README shows two real review runs: the worked payments-api record passing, and the
   same record failing with two errors. `docs/assets/record-review-demo.py` recreates them.
+- The review command in `docs/recording-a-review.md` passes `--as-of`. Without it, the
+  example's exception expires on 2026-12-15 and the command stops exiting 0.
+- Fixed a broken link to the MITRE CWE list in `docs/mapping-rationale.md`.
 
 ## v1.1.1 - 2026-12-09
 

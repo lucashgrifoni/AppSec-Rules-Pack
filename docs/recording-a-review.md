@@ -33,12 +33,14 @@ results:
 ```
 
 ```bash
-appsec-rules review appsec-baseline.yaml payments-api-review.yaml --format json
+appsec-rules review appsec-baseline.yaml payments-api-review.yaml --format json --as-of 2026-10-01
 ```
 
 This record covers three rules, so every other baseline rule comes back `unreviewed` with a
 `review-missing-result` warning, and the command still exits 0. In CI, add
-`--fail-on-warnings` so a record with gaps fails the job.
+`--fail-on-warnings` so a record with gaps fails the job. `--as-of` checks exception expiry
+on the review date; without it, `review` uses today, and after 2026-12-15 the expired
+exception in this example is an error.
 
 `review` checks the record against the pack: the record names the right pack, each rule
 exists and appears once, `met` cites evidence, and each exception is allowed by the rule,
