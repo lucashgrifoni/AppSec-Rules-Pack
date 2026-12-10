@@ -6,7 +6,7 @@
 click>=8.3.3
 jsonschema>=4.21,<5
 PyYAML>=6.0.1,<7
-typer>=0.16,<1
+typer>=0.29.3,<1
 build>=1.2,<2
 hypothesis>=6.100,<7
 pytest>=8,<10
