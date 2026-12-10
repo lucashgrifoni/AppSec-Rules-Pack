@@ -78,3 +78,26 @@ def test_without_libyaml_the_pure_loader_still_works(monkeypatch: pytest.MonkeyP
 
     assert result.ok
     assert result.rule_count == 29
+
+
+@needs_libyaml
+def test_deep_nesting_takes_the_pure_path_whatever_libyaml_allows(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Older libyaml has no nesting limit; depth must not decide which parser answers."""
+
+    path = tmp_path / "deep.yaml"
+    depth = loader.FAST_PATH_MAX_DEPTH + 36
+    path.write_text("pack: " + "[" * depth + "]" * depth + "\n", encoding="utf-8")
+    calls: list[str] = []
+    pure = loader._RulesPackLoader
+
+    class CountingLoader(pure):  # type: ignore[misc, valid-type]
+        def __init__(self, stream: object) -> None:
+            calls.append("pure")
+            super().__init__(stream)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(loader, "_RulesPackLoader", CountingLoader)
+    loader.load_yaml_file(path)
+
+    assert calls == ["pure"]

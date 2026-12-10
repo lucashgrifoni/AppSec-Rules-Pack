@@ -20,8 +20,9 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 ### Changed
 
 - Rules files and review records load with libyaml when PyYAML has it: a 3,000-rule pack
-  validates in about 6 seconds instead of 24. A file libyaml rejects, or one with an alias,
-  is parsed again by the pure-Python loader, so errors keep the same text and position.
+  validates in about 6 seconds instead of 24. A file libyaml rejects, one with an alias, or
+  one nested deeper than 64 levels is parsed again by the pure-Python loader, so errors
+  keep the same text and position whatever libyaml version is installed.
 - A YAML parse error no longer repeats its line and column in the message; they stay in
   the `line` and `column` fields and after the message in text output. Match on `code`,
   as before.

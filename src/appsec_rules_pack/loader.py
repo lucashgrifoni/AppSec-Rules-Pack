@@ -10,10 +10,11 @@ reports an unquoted date that is not a real day as a YAML error instead of letti
 PyYAML's ValueError escape.
 
 Parsing uses libyaml when PyYAML was built with it, which is about twenty times faster
-on large packs. libyaml has its own nesting limit and keeps an alias as a shared node
-instead of expanding it. A file it rejects, or one with an alias, is parsed again with
-the pure-Python loader, so every error keeps the same message and position whichever
-parser is installed.
+on large packs. libyaml keeps an alias as a shared node instead of expanding it. A file
+it rejects, one with an alias, or one nested deeper than ``FAST_PATH_MAX_DEPTH`` is
+parsed again with the pure-Python loader, so every error keeps the same message and
+position whichever parser and libyaml version are installed. Older libyaml has no
+nesting limit, so depth is checked here rather than left to it.
 """
 
 from pathlib import Path
@@ -26,6 +27,9 @@ from yaml.events import AliasEvent
 from yaml.nodes import MappingNode, Node, ScalarNode, SequenceNode
 
 MAX_RULES_FILE_BYTES = 10 * 1024 * 1024
+# Rules packs and review records nest fewer than ten levels; anything deeper takes the
+# pure-Python path, whose recursion limit is what rejects hostile nesting.
+FAST_PATH_MAX_DEPTH = 64
 
 
 class RulesFileTooLargeError(yaml.MarkedYAMLError):
@@ -99,23 +103,24 @@ if getattr(yaml, "__with_libyaml__", False):
     _FAST_LOADER = _FastRulesPackLoader
 
 
-def _has_shared_node(root: Node | None) -> bool:
-    """Return whether a composed tree reaches a node twice, which is what an alias makes."""
+def _needs_pure_parse(root: Node | None) -> bool:
+    """Return whether a composed tree reaches a node twice, which is what an alias makes,
+    or nests deeper than ``FAST_PATH_MAX_DEPTH``."""
 
     seen: set[int] = set()
-    stack = [root]
+    stack: list[tuple[Node | None, int]] = [(root, 0)]
     while stack:
-        node = stack.pop()
+        node, depth = stack.pop()
         if node is None:
             continue
-        if id(node) in seen:
+        if id(node) in seen or depth > FAST_PATH_MAX_DEPTH:
             return True
         seen.add(id(node))
         if isinstance(node, MappingNode):
             for key, value in node.value:
-                stack.extend((key, value))
+                stack.extend(((key, depth + 1), (value, depth + 1)))
         elif isinstance(node, SequenceNode):
-            stack.extend(node.value)
+            stack.extend((item, depth + 1) for item in node.value)
     return False
 
 
@@ -132,7 +137,7 @@ def _parse(path: Path, *, construct: bool) -> tuple[Node | None, Any]:
             fast = _FAST_LOADER(handle)
             try:
                 root = fast.get_single_node()
-                if not _has_shared_node(root):
+                if not _needs_pure_parse(root):
                     data = fast.construct_document(root) if construct and root else None
                     return root, data
             except (yaml.YAMLError, RecursionError):
