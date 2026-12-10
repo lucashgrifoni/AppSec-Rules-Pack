@@ -44,9 +44,8 @@ def test_validate_rules_file_reports_malformed_yaml(tmp_path: Path) -> None:
     assert result.rule_count == 0
     [issue] = result.issues
     assert issue.code == "yaml-invalid"
-    assert issue.message == (
-        "could not parse YAML file at line 2, column 1: expected ',' or ']', but got '<stream end>'"
-    )
+    assert issue.message == "could not parse YAML file: expected ',' or ']', but got '<stream end>'"
+    assert (issue.line, issue.column) == (2, 1)
 
 
 def test_non_dict_payload_is_rejected_without_crash() -> None:

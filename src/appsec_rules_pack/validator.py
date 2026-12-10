@@ -372,17 +372,13 @@ def _load_schema(name: str) -> dict[str, Any]:
 
 
 def _yaml_error_message(error: yaml.YAMLError) -> str:
+    """Describe a YAML error; its position goes in the issue's line and column fields."""
+
     problem = getattr(error, "problem", None)
-    mark = getattr(error, "problem_mark", None)
-
-    location = ""
-    if mark is not None:
-        location = f" at line {mark.line + 1}, column {mark.column + 1}"
-
     if isinstance(problem, str) and problem:
-        return f"could not parse YAML file{location}: {problem}"
+        return f"could not parse YAML file: {problem}"
 
-    return f"could not parse YAML file{location}"
+    return "could not parse YAML file"
 
 
 def _schema_issue_message(error: jsonschema.ValidationError) -> str:

@@ -185,7 +185,7 @@ def _write_document(output: Path, document: str, inputs: tuple[Path, ...] = ()) 
     target = output.resolve()
     if any(target == source.resolve() for source in inputs):
         typer.echo(
-            f"Write failed: {output} is one of the input rules files; "
+            f"Write failed: {output} is one of the input files; "
             "choose a different output path.",
             err=True,
         )
@@ -206,6 +206,20 @@ def _write_document(output: Path, document: str, inputs: tuple[Path, ...] = ()) 
         reason = error.strerror or str(error)
         typer.echo(f"Write failed: cannot write to {output}: {reason}.", err=True)
         raise typer.Exit(code=1) from error
+
+
+def _emit(document: str, output: Path | None, inputs: tuple[Path, ...], what: str) -> None:
+    """Print a report, or write it as UTF-8 to ``--output`` and say where it went.
+
+    A file written by the CLI is UTF-8 whatever the shell does with a redirect; Windows
+    PowerShell 5.1 turns ``> report.json`` into UTF-16.
+    """
+
+    if output is None:
+        typer.echo(document, nl=False)
+        return
+    _write_document(output, document, inputs)
+    typer.echo(f"Wrote {what} to {output}.")
 
 
 def _load_payloads(rule_files: tuple[Path, ...], action: str) -> list[Any]:
@@ -375,6 +389,7 @@ def validate(
     fail_on_warnings: FailOnWarningsOpt = False,
     require_examples: RequireExamplesOpt = False,
     output_format: FormatOpt = OutputFormat.text,
+    output: IndexOutputOpt = None,
 ) -> None:
     """Validate YAML rules pack files, or every pack in the given directories."""
 
@@ -392,25 +407,24 @@ def validate(
     searched = ", ".join(rules_path.as_posix() for rules_path in rules_paths)
     if not rule_files:
         if output_format is OutputFormat.json:
-            typer.echo(
-                json.dumps(
-                    {
-                        "schema": VALIDATION_REPORT_SCHEMA,
-                        "summary": {
-                            "files": 0,
-                            "rules": 0,
-                            "errors": 1,
-                            "warnings": 0,
-                            "ok": False,
-                        },
-                        "files": [],
-                        "error": f"no YAML rule files found in {searched}",
+            document = json.dumps(
+                {
+                    "schema": VALIDATION_REPORT_SCHEMA,
+                    "summary": {
+                        "files": 0,
+                        "rules": 0,
+                        "errors": 1,
+                        "warnings": 0,
+                        "ok": False,
                     },
-                    indent=2,
-                )
+                    "files": [],
+                    "error": f"no YAML rule files found in {searched}",
+                },
+                indent=2,
             )
         else:
-            typer.echo(f"Validation failed: no YAML rule files found in {searched}.")
+            document = f"Validation failed: no YAML rule files found in {searched}."
+        _emit(document + "\n", output, (), "the validation report")
         raise typer.Exit(code=1)
 
     if len(rule_files) == 1:
@@ -427,22 +441,21 @@ def validate(
     if output_format is OutputFormat.json:
         report = _build_report(display, file_results)
         report["summary"]["ok"] = passed
-        typer.echo(json.dumps(report, indent=2))
-        if not passed:
-            raise typer.Exit(code=1)
-        return
-
-    for rule_file, result in file_results:
-        for issue in result.issues:
-            typer.echo(_format_file_issue(display[rule_file], issue))
-
-    file_summary = _plural(len(rule_files), "file", "files")
-    verdict = "passed" if passed else "failed"
-    typer.echo(
-        f"Validation {verdict}: {file_summary}, {_plural(rule_count, 'rule', 'rules')}, "
-        f"{_plural(error_count, 'error', 'errors')}, "
-        f"{_plural(warning_count, 'warning', 'warnings')}."
-    )
+        lines = [json.dumps(report, indent=2)]
+    else:
+        lines = [
+            _format_file_issue(display[rule_file], issue)
+            for rule_file, result in file_results
+            for issue in result.issues
+        ]
+        file_summary = _plural(len(rule_files), "file", "files")
+        verdict = "passed" if passed else "failed"
+        lines.append(
+            f"Validation {verdict}: {file_summary}, {_plural(rule_count, 'rule', 'rules')}, "
+            f"{_plural(error_count, 'error', 'errors')}, "
+            f"{_plural(warning_count, 'warning', 'warnings')}."
+        )
+    _emit("\n".join(lines) + "\n", output, rule_files, "the validation report")
     if not passed:
         raise typer.Exit(code=1)
 
@@ -670,6 +683,7 @@ def review(
     as_of: AsOfOpt = None,
     fail_on_warnings: FailOnWarningsOpt = False,
     output_format: FormatOpt = OutputFormat.text,
+    output: IndexOutputOpt = None,
 ) -> None:
     """Check a review record against the rules pack it was made with.
 
@@ -683,34 +697,39 @@ def review(
     passed = result.ok and not (fail_on_warnings and result.warning_count)
 
     if output_format is OutputFormat.json:
-        typer.echo(json.dumps(_review_report(result, passed), indent=2))
-        if not passed:
-            raise typer.Exit(code=1)
-        return
+        lines = [json.dumps(_review_report(result, passed), indent=2)]
+    else:
+        lines = _review_text(result, passed)
+    _emit("\n".join(lines) + "\n", output, (pack, record), "the review report")
+    if not passed:
+        raise typer.Exit(code=1)
 
+
+def _review_text(result: ReviewResult, passed: bool) -> list[str]:
+    lines = []
     for outcome in result.outcomes:
         assessed = f" (assessed {outcome.assessed_severity})" if outcome.assessed_severity else ""
-        typer.echo(
+        lines.append(
             f"{outcome.rule_id:<24} {outcome.severity:<9} {outcome.enforcement:<9} "
             f"{outcome.status}{assessed}"
         )
     for issue in result.issues:
         rule = f" [{issue.rule_id}]" if issue.rule_id else ""
-        typer.echo(f"{_format_issue(issue)}{rule}")
+        lines.append(f"{_format_issue(issue)}{rule}")
 
     if result.review is None:
         # Nothing was checked, so rule counts of zero would read as an empty pack.
-        typer.echo(
+        lines.append(
             "Review failed: the record could not be checked against the pack; "
             f"{_plural(result.error_count, 'error', 'errors')}, "
             f"{_plural(result.warning_count, 'warning', 'warnings')}."
         )
-        raise typer.Exit(code=1)
+        return lines
 
     counts = result.status_counts()
     open_count = counts["not-met"] + counts["unreviewed"]
     verdict = "passed" if passed else "failed"
-    typer.echo(
+    lines.append(
         f"Review {verdict}: {_plural(len(result.outcomes), 'rule', 'rules')}; "
         f"{counts['met']} met, {counts['not-met']} not met, "
         f"{counts['not-applicable']} not applicable, {counts['excepted']} excepted, "
@@ -718,8 +737,7 @@ def review(
         f"{_plural(result.error_count, 'error', 'errors')}, "
         f"{_plural(result.warning_count, 'warning', 'warnings')}."
     )
-    if not passed:
-        raise typer.Exit(code=1)
+    return lines
 
 
 InitPathArg = Annotated[

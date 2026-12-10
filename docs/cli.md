@@ -11,7 +11,7 @@ checkout with `python docs/assets/record-cli-demo.py`.
 | `appsec-rules init <file>` | Write a starter pack that passes the strict gate; `--id` and `--prefix` set the pack id and rule id prefix |
 | `appsec-rules validate <file-or-dir>...` | Validate packs, or every `.yaml`/`.yml` pack under directories (linked directories are not entered); duplicate rule ids are checked across all of them |
 | `appsec-rules init-review <pack> <record> --subject <text> --reviewer <text>` | Write a review record that lists every enabled rule, to fill in; `--subject-ref`, `--without <capability>` (repeatable; rules that need only that capability start as `not-applicable`), `--force` |
-| `appsec-rules review <pack> <record>` | Check a review record against a pack; `--as-of`, `--fail-on-warnings`, `--format json` |
+| `appsec-rules review <pack> <record>` | Check a review record against a pack; `--as-of`, `--fail-on-warnings`, `--format json`, `-o file` |
 | `appsec-rules export index <pack> [-o file]` | Derive a machine-readable rule index (JSON) |
 | `appsec-rules export semgrep <pack> [-o file]` | Derive a Semgrep scaffold with rule metadata and placeholder patterns |
 | `appsec-rules export sarif <pack> [-o file]` | Derive a SARIF 2.1.0 rule catalog with an empty `results` array |
@@ -25,6 +25,10 @@ checkout with `python docs/assets/record-cli-demo.py`.
 | `--fail-on-warnings` | Exit non-zero on warnings as well as errors |
 | `--require-examples` | Warn when an enabled rule has no compliant/violating example |
 | `--format json` | Emit a JSON report for CI |
+| `--output`, `-o` | Write the report to this file as UTF-8 instead of printing it; the exit code is the same |
+
+`review` takes the same `--output`. Prefer it to a shell redirect on Windows: in Windows
+PowerShell 5.1, `> report.json` writes UTF-16, which a JSON reader expecting UTF-8 rejects.
 
 The JSON report is identified by `"schema": "appsec-rules-validation/v1"` and described by
 [`validation-report.schema.json`](https://github.com/lucashgrifoni/AppSec-Rules-Pack/blob/main/src/appsec_rules_pack/schemas/validation-report.schema.json).
