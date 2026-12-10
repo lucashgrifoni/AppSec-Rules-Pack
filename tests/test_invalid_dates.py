@@ -31,7 +31,8 @@ def test_impossible_date_is_a_located_yaml_error(tmp_path: Path, value: str, col
     [issue] = validate_rules_file(path).issues
 
     assert issue.code == "yaml-invalid"
-    assert issue.message.startswith(f"could not parse YAML file at line 2, column {column}: ")
+    assert issue.message.startswith("could not parse YAML file: ")
+    assert (issue.line, issue.column) == (2, column)
     assert "not a valid date" in issue.message
 
 

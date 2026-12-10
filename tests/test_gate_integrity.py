@@ -54,9 +54,9 @@ def test_alias_is_rejected_with_location(tmp_path: Path) -> None:
     assert not result.ok
     [issue] = result.issues
     assert issue.message == (
-        "could not parse YAML file at line 3, column 5: "
-        "YAML aliases are not supported in rules packs"
+        "could not parse YAML file: YAML aliases are not supported in rules packs"
     )
+    assert (issue.line, issue.column) == (3, 5)
 
 
 def test_self_referencing_alias_fails_closed_with_parseable_json(tmp_path: Path) -> None:
@@ -196,7 +196,7 @@ def test_output_cannot_overwrite_an_input_pack(tmp_path: Path) -> None:
     result = runner.invoke(app, ["export", "sarif", str(pack), "-o", str(pack)])
 
     assert result.exit_code == 1
-    assert "is one of the input rules files" in result.stderr
+    assert "is one of the input files" in result.stderr
     assert pack.read_bytes() == before
 
 
