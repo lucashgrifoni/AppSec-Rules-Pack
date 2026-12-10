@@ -11,6 +11,11 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+## v1.2.0 - 2026-12-10
+
+A minor release from the second end-user validation. No change to the schemas, the report
+formats, the issue codes, or the baseline (pack 0.10.0).
+
 ### Added
 
 - `validate` and `review` take `--output`/`-o` to write the report, text or JSON, to a file

@@ -17,8 +17,8 @@ long an exception may last, mapped to OWASP ASVS 5.0, OWASP Top 10, CWE, and NIS
 ## Quick start
 
 ```bash
-pip install "appsec-rules-pack==1.1.2"
-curl -LO https://github.com/lucashgrifoni/AppSec-Rules-Pack/releases/download/v1.1.2/appsec-baseline.yaml
+pip install "appsec-rules-pack==1.2.0"
+curl -LO https://github.com/lucashgrifoni/AppSec-Rules-Pack/releases/download/v1.2.0/appsec-baseline.yaml
 appsec-rules validate appsec-baseline.yaml --require-examples --fail-on-warnings
 ```
 
@@ -29,8 +29,8 @@ Expected output: `Validation passed: 1 file, 29 rules, 0 errors, 0 warnings.`
 
 ```powershell
 py -m venv .venv
-.venv\Scripts\python -m pip install "appsec-rules-pack==1.1.2"
-Invoke-WebRequest https://github.com/lucashgrifoni/AppSec-Rules-Pack/releases/download/v1.1.2/appsec-baseline.yaml -OutFile appsec-baseline.yaml
+.venv\Scripts\python -m pip install "appsec-rules-pack==1.2.0"
+Invoke-WebRequest https://github.com/lucashgrifoni/AppSec-Rules-Pack/releases/download/v1.2.0/appsec-baseline.yaml -OutFile appsec-baseline.yaml
 .venv\Scripts\appsec-rules validate appsec-baseline.yaml --require-examples --fail-on-warnings
 ```
 
