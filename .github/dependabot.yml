@@ -19,8 +19,11 @@ updates:
 
   # Hash-locked tools and dependency sets the CI jobs install (.github/ci/*.in, compiled
   # to *.txt with hashes). Weekly bumps keep CI close to the versions a user resolves.
+  # lockfile-only: the .in files mirror the floors in pyproject.toml, and min-deps.in pins
+  # those floors on purpose, so only the compiled locks may change.
   - package-ecosystem: "pip"
     directory: "/.github/ci"
+    versioning-strategy: "lockfile-only"
     schedule:
       interval: "weekly"
       day: "monday"
