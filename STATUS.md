@@ -6,8 +6,10 @@ this file describes where the project stands and what is known to be true right 
 
 ## Where it stands
 
-**Released:** `appsec-rules-pack` **1.1.2** (2026-12-10), a patch with fixes found by an
-end-user validation: text output no longer crashes on characters the output encoding lacks,
+**Released:** `appsec-rules-pack` **1.2.0** (2026-12-10) adds `--output` to `validate` and
+`review`, loads YAML with libyaml (a 3,000-rule pack validates in about 6 seconds instead
+of 24), and stops repeating the position in YAML error messages. 1.1.2, the same day, was a
+patch with fixes found by an end-user validation: text output no longer crashes on characters the output encoding lacks,
 `--output` on a directory says so, and the `init` and `init-review` hints quote paths with
 spaces. 1.1.1 (2026-12-09) was a maintenance release, the first from the new public
 repository history, with no code change. 1.1.0, the same day,
@@ -27,7 +29,7 @@ review record; and a warning for results that do not say why a rule is open or d
 apply. 0.6.0 added source-backed mapping rationale, review-gate documentation, report
 compatibility fixtures, and SBOM identity and inventory checks.
 
-Release `1.1.2` was published to PyPI via Trusted Publishing
+Release `1.2.0` was published to PyPI via Trusted Publishing
 (OIDC, no long-lived credential). The release workflow checks that the tag is on `main`
 and matches the package version, builds with hash-pinned tools in a job that cannot
 publish, and publishes the wheel, the sdist, a CycloneDX SBOM, `appsec-baseline.yaml`, and

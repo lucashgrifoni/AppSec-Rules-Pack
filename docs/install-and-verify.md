@@ -3,11 +3,11 @@
 ## Installation
 
 ```bash
-pip install "appsec-rules-pack==1.1.2"
+pip install "appsec-rules-pack==1.2.0"
 ```
 
 This installs the `appsec-rules` console script and requires Python 3.11 or newer. Pin a
-reviewed version, such as `appsec-rules-pack==1.1.2`, when the CLI runs
+reviewed version, such as `appsec-rules-pack==1.2.0`, when the CLI runs
 as a quality gate.
 
 The distribution contains the validator, the CLI, and the JSON Schema. It does not contain
@@ -40,7 +40,7 @@ Verify a downloaded asset with a current [GitHub CLI](https://cli.github.com/man
 gh attestation verify appsec-baseline.yaml \
   --repo lucashgrifoni/AppSec-Rules-Pack \
   --signer-workflow lucashgrifoni/AppSec-Rules-Pack/.github/workflows/publish-pypi.yml \
-  --source-ref refs/tags/v1.1.2
+  --source-ref refs/tags/v1.2.0
 ```
 
 Or offline, against the bundle attached to the release:
@@ -48,7 +48,7 @@ Or offline, against the bundle attached to the release:
 ```bash
 gh attestation verify appsec-baseline.yaml \
   --repo lucashgrifoni/AppSec-Rules-Pack \
-  --bundle appsec-rules-pack-v1.1.2.intoto.jsonl
+  --bundle appsec-rules-pack-v1.2.0.intoto.jsonl
 ```
 
 The same commands work for the wheel, the sdist, and `sbom.cdx.json`. A passing check proves
