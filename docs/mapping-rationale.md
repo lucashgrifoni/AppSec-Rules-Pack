@@ -62,7 +62,7 @@ its topic PW.7 (code analysis), PW.8 (executable testing), or RV.1 (vulnerabilit
   sensitive log content (CWE-778/CWE-532), and weak password hashing and missing
   salts (CWE-916/CWE-759). CWE is a weakness taxonomy, so retaining those IDs does
   not add unrelated framework categories. Definitions are at
-  [MITRE CWE](https://cwe.mitre.org/data/definitions.html).
+  [MITRE CWE](https://cwe.mitre.org/data/index.html).
 - `APPSEC-FILE-001` has no OWASP Top 10:2025 mapping. No single category cleanly
   describes its combined file-handling subject under the topic convention.
 - `APPSEC-PWSTORE-001` has no API Top 10:2023 mapping. Password storage has a
