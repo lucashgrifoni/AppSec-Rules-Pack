@@ -11,6 +11,11 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+## v1.2.1 - 2026-12-11
+
+A patch release with one security fix. No change to the CLI options, the schemas, the
+report formats, the issue codes, or the baseline (pack 0.10.0).
+
 ### Security
 
 - The loader refuses a YAML 1.1 base-60 integer with 10 or more `:` separators. PyYAML
