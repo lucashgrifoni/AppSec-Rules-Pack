@@ -5,9 +5,11 @@ The loader therefore narrows YAML to what a rules pack needs. It refuses aliases
 because alias expansion turns a few hundred bytes into millions of nodes (CWE-776) and
 lets a pack refer to itself. It refuses duplicate mapping keys, because PyYAML keeps
 the last value silently, so a reviewer could read one value while another one wins.
-It also refuses files larger than ``MAX_RULES_FILE_BYTES`` before parsing them, and
+It also refuses files larger than ``MAX_RULES_FILE_BYTES`` before parsing them,
 reports an unquoted date that is not a real day as a YAML error instead of letting
-PyYAML's ValueError escape.
+PyYAML's ValueError escape, and refuses a YAML 1.1 base-60 integer with more than
+``MAX_BASE_60_GROUPS`` groups, which PyYAML builds in time quadratic in its groups
+(SNYK-PYTHON-PYYAML-23352466).
 
 Parsing uses libyaml when PyYAML was built with it, which is about twenty times faster
 on large packs. libyaml keeps an alias as a shared node instead of expanding it. A file
@@ -30,6 +32,8 @@ MAX_RULES_FILE_BYTES = 10 * 1024 * 1024
 # Rules packs and review records nest fewer than ten levels; anything deeper takes the
 # pure-Python path, whose recursion limit is what rejects hostile nesting.
 FAST_PATH_MAX_DEPTH = 64
+# A base-60 integer such as 1:30:00 has three groups; no rules pack needs more than a few.
+MAX_BASE_60_GROUPS = 10
 
 
 class RulesFileTooLargeError(yaml.MarkedYAMLError):
@@ -69,6 +73,26 @@ class _RulesPackConstruction(SafeConstructor):
                 node.start_mark,
             ) from error
 
+    def construct_yaml_int(self, node: ScalarNode) -> Any:
+        _refuse_long_base_60(node, "an integer")
+        return super().construct_yaml_int(node)
+
+    def construct_yaml_float(self, node: ScalarNode) -> Any:
+        # A base-60 float with a few hundred groups overflows inside PyYAML and raises
+        # OverflowError, which is not a YAML error and used to escape as a traceback.
+        _refuse_long_base_60(node, "a number")
+        return super().construct_yaml_float(node)
+
+
+def _refuse_long_base_60(node: ScalarNode, kind: str) -> None:
+    if isinstance(node.value, str) and node.value.count(":") >= MAX_BASE_60_GROUPS:
+        raise ConstructorError(
+            None,
+            None,
+            f"{_key_label(node.value)} has too many ':' groups for {kind}",
+            node.start_mark,
+        )
+
 
 class _RulesPackLoader(_RulesPackConstruction, yaml.SafeLoader):
     """SafeLoader that rejects aliases and duplicate mapping keys."""
@@ -85,11 +109,13 @@ class _RulesPackLoader(_RulesPackConstruction, yaml.SafeLoader):
         return super().compose_node(parent, index)
 
 
-# SafeLoader looks constructors up in a per-class registry, so the override above has to
-# be registered for the timestamp tag to take effect.
+# SafeLoader looks constructors up in a per-class registry, so the overrides above have to
+# be registered for the timestamp, int and float tags to take effect.
 _RulesPackLoader.add_constructor(
     "tag:yaml.org,2002:timestamp", _RulesPackLoader.construct_yaml_timestamp
 )
+_RulesPackLoader.add_constructor("tag:yaml.org,2002:int", _RulesPackLoader.construct_yaml_int)
+_RulesPackLoader.add_constructor("tag:yaml.org,2002:float", _RulesPackLoader.construct_yaml_float)
 
 _FAST_LOADER: Any = None
 if getattr(yaml, "__with_libyaml__", False):
@@ -99,6 +125,12 @@ if getattr(yaml, "__with_libyaml__", False):
 
     _FastRulesPackLoader.add_constructor(
         "tag:yaml.org,2002:timestamp", _FastRulesPackLoader.construct_yaml_timestamp
+    )
+    _FastRulesPackLoader.add_constructor(
+        "tag:yaml.org,2002:int", _FastRulesPackLoader.construct_yaml_int
+    )
+    _FastRulesPackLoader.add_constructor(
+        "tag:yaml.org,2002:float", _FastRulesPackLoader.construct_yaml_float
     )
     _FAST_LOADER = _FastRulesPackLoader
 
