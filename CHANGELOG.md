@@ -11,6 +11,16 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### Security
+
+- The loader refuses a YAML 1.1 base-60 integer with 10 or more `:` separators. PyYAML
+  builds such a number in time quadratic in its groups, even in `safe_load`
+  (SNYK-PYTHON-PYYAML-23352466, CVE-2026-142207, no fixed PyYAML release yet), so a 9 MiB
+  pack of `59:59:...` would have kept `validate` busy for about half an hour; it is now an
+  error with its line and column within seconds. A base-60 float with a few hundred
+  groups used to escape as an `OverflowError` traceback; it gets the same error. A short
+  base-60 value such as `1:30:00` still loads.
+
 ### CI
 
 - Every `pip install` in the workflows installs from a hash-locked file in `.github/ci/`,
