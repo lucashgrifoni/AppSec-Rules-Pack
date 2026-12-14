@@ -136,6 +136,37 @@ def test_pack_version_drift_is_a_warning(baseline: dict, record: dict) -> None:
     assert (issue.level, issue.code) == ("warning", "review-pack-version-mismatch")
 
 
+def test_review_dated_after_the_check_date_is_a_warning(baseline: dict, record: dict) -> None:
+    record["review"]["date"] = "2030-01-01"
+
+    [issue] = review_payloads(baseline, record, as_of=AS_OF).issues
+
+    assert (issue.level, issue.code, issue.path) == (
+        "warning",
+        "review-date-in-future",
+        ("review", "date"),
+    )
+    assert "2030-01-01" in issue.message and AS_OF.isoformat() in issue.message
+
+
+@pytest.mark.parametrize("days", [0, 1])
+def test_review_dated_up_to_a_day_after_the_check_date_is_accepted(
+    baseline: dict, record: dict, days: int
+) -> None:
+    # A day of slack covers a reviewer ahead of UTC writing their local date.
+    record["review"]["date"] = (AS_OF + dt.timedelta(days=days)).isoformat()
+
+    assert "review-date-in-future" not in _codes(review_payloads(baseline, record, as_of=AS_OF))
+
+
+def test_review_dated_two_days_after_the_check_date_is_a_warning(
+    baseline: dict, record: dict
+) -> None:
+    record["review"]["date"] = (AS_OF + dt.timedelta(days=2)).isoformat()
+
+    assert _codes(review_payloads(baseline, record, as_of=AS_OF)) == ["review-date-in-future"]
+
+
 def test_unknown_rule_is_an_error(baseline: dict, record: dict) -> None:
     record["results"].append({"rule": "APPSEC-NOPE-001", "status": "met", "evidence": ["x"]})
 

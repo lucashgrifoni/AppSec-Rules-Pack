@@ -150,7 +150,7 @@ def test_no_files_names_every_searched_path(tmp_path: Path) -> None:
     result = runner.invoke(app, ["validate", str(empty_a), str(empty_b)])
 
     assert result.exit_code == 1
-    assert empty_a.as_posix() in result.stdout and empty_b.as_posix() in result.stdout
+    assert str(empty_a) in result.stdout and str(empty_b) in result.stdout
 
 
 def test_linked_directories_are_not_entered(tmp_path: Path) -> None:

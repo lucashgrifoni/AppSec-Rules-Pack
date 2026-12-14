@@ -47,6 +47,9 @@ exists and appears once, `met` cites evidence, and each exception is allowed by 
 has the fields the rule requires, has not expired, and fits in the rule's `max_days`.
 Enabled rules with no result are reported as `unreviewed`, and a `not-met` or
 `not-applicable` rule without `notes` gets a `review-justification-missing` warning.
+A `review.date` more than a day after the date the record is checked on (today in UTC, or
+`--as-of`) gets a `review-date-in-future` warning; the day of slack covers a reviewer ahead
+of UTC.
 `review.subject_ref` is optional and names the exact revision reviewed (a commit, tag,
 image digest, or package version). A `not-met` or `excepted` result may set
 `assessed_severity` when the finding is more or less severe than the rule: the report

@@ -11,7 +11,19 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### Added
+
+- `review` warns `review-date-in-future` when `review.date` is more than a day after the
+  date the record is checked on (today in UTC, or `--as-of`). A record dated 2030 used to
+  pass without comment. It is a warning, so only runs with `--fail-on-warnings` change.
+
 ### Fixed
+
+- `validate` on a directory with no packs names the path as given, with backslashes on
+  Windows, like every other message; it used forward slashes.
+- `docs/cli.md` explains that text output to a pipe or a redirect on Windows escapes
+  characters outside the system code page (`✓`), and how to get them as they are:
+  `--output`, or `PYTHONUTF8=1`.
 
 - The PowerShell CI example in `examples/README.md` let an invalid review record pass: its
   `throw` ran inside `Get-ChildItem | ForEach-Object`, which in Windows PowerShell 5.1 and

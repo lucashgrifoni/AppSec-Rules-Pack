@@ -30,6 +30,13 @@ checkout with `python docs/assets/record-cli-demo.py`.
 `review` takes the same `--output`. Prefer it to a shell redirect on Windows: in Windows
 PowerShell 5.1, `> report.json` writes UTF-16, which a JSON reader expecting UTF-8 rejects.
 
+On Windows, text sent to a pipe, a redirect, or a captured variable uses the system code
+page (cp1252 on most systems). A character that code page cannot hold, such as `✓` or a
+CJK letter in a path or a record value, is printed as an escape like `✓` instead of
+stopping the command. The JSON reports are plain ASCII, so they are not affected. To get
+the characters themselves, write the report with `--output`, which is always UTF-8, or set
+`PYTHONUTF8=1` in the environment before running the CLI.
+
 The JSON report is identified by `"schema": "appsec-rules-validation/v1"` and described by
 [`validation-report.schema.json`](https://github.com/lucashgrifoni/AppSec-Rules-Pack/blob/main/src/appsec_rules_pack/schemas/validation-report.schema.json).
 It has a `summary` object (`files`, `rules`, `errors`, `warnings`, `ok`) and a `files` array

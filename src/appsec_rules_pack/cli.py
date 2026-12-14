@@ -404,7 +404,8 @@ def validate(
                 seen.add(resolved)
                 display[rule_file] = _display_path(rules_path, rule_file)
     rule_files = tuple(display)
-    searched = ", ".join(rules_path.as_posix() for rules_path in rules_paths)
+    # The paths as given, like every other message that names a path.
+    searched = ", ".join(str(rules_path) for rules_path in rules_paths)
     if not rule_files:
         if output_format is OutputFormat.json:
             document = json.dumps(

@@ -173,7 +173,7 @@ def test_template_checks_each_record_against_the_pack_it_names(
     worked = (ROOT / "examples/review/payments-api-review.yaml").read_bytes()
     (tmp_path / "reviews" / "payments.yaml").write_bytes(worked)
     own = {
-        "review": {"pack": "my-pack", "subject": "svc", "reviewer": "me", "date": "2026-10-07"},
+        "review": {"pack": "my-pack", "subject": "svc", "reviewer": "me", "date": "2026-10-05"},
         "results": [{"rule": "MYPACK-ERRORS-001", "status": "met", "evidence": ["test"]}],
     }
     (tmp_path / "reviews" / "own.yaml").write_text(yaml.safe_dump(own), encoding="utf-8")
