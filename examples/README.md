@@ -218,8 +218,46 @@ gh attestation verify rules/vendor/appsec-baseline.yaml --repo $repo `
 if ($LASTEXITCODE -ne 0) { throw "baseline provenance could not be verified" }
 appsec-rules validate rules --require-examples --fail-on-warnings --format json
 if ($LASTEXITCODE -ne 0) { throw "a rules pack is invalid" }
-Get-ChildItem reviews -Filter *.yaml | ForEach-Object {
-  appsec-rules review rules/vendor/appsec-baseline.yaml $_.FullName --fail-on-warnings
-  if ($LASTEXITCODE -ne 0) { throw "review record $($_.Name) is invalid" }
+
+# Each record names the pack it was made against in review.pack; find that pack, the
+# baseline or one of yours, under rules/. PyYAML comes with the CLI.
+$readYaml = "import json, sys, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1], encoding='utf-8')), default=str))"
+$packs = @{}
+foreach ($file in Get-ChildItem rules -Recurse -Include *.yaml, *.yml | Sort-Object FullName) {
+  $data = python -c $readYaml $file.FullName | ConvertFrom-Json
+  if ($data.pack.id) { $packs[$data.pack.id] = $file.FullName }
 }
+New-Item -ItemType Directory -Force reports | Out-Null
+# A foreach statement, not Get-ChildItem | ForEach-Object: a throw inside that pipeline
+# block does not stop the script, so an invalid record would leave the job green.
+foreach ($record in Get-ChildItem reviews -Filter *.yaml) {
+  $packId = (python -c $readYaml $record.FullName | ConvertFrom-Json).review.pack
+  if (-not $packs.ContainsKey($packId)) { throw "$($record.Name): no pack with id '$packId' under rules/" }
+  appsec-rules review $packs[$packId] $record.FullName --fail-on-warnings --format json `
+    -o "reports/$($record.BaseName).json"
+  if ($LASTEXITCODE -ne 0) { throw "review record $($record.Name) is invalid" }
+}
+
+# Your policy: open rules at these severities or enforcement levels stop the job.
+# Set $effectiveSeverity to $true to use the reviewer's assessed_severity (ADR-0009).
+$gateSeverities = "critical", "high"
+$gateEnforcement = "blocking"
+$effectiveSeverity = $false
+$failed = $false
+foreach ($report in Get-ChildItem reports -Filter *.json) {
+  $summary = (Get-Content $report.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).summary
+  $bySeverity = $summary.open_by_severity
+  if ($effectiveSeverity -and $summary.open_by_effective_severity) {
+    $bySeverity = $summary.open_by_effective_severity
+  }
+  $stop = @()
+  foreach ($level in $gateSeverities) { if ($bySeverity.$level) { $stop += "$level=$($bySeverity.$level)" } }
+  foreach ($level in $gateEnforcement) {
+    if ($summary.open_by_enforcement.$level) { $stop += "$level=$($summary.open_by_enforcement.$level)" }
+  }
+  $listed = if ($stop) { $stop -join ", " } else { "none" }
+  "$($report.BaseName): open rules that stop the job: $listed"
+  if ($stop) { $failed = $true }
+}
+if ($failed) { throw "open rules exceed the gate policy" }
 ```

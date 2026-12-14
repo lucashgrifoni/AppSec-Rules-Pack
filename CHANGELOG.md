@@ -11,6 +11,15 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### Fixed
+
+- The PowerShell CI example in `examples/README.md` let an invalid review record pass: its
+  `throw` ran inside `Get-ChildItem | ForEach-Object`, which in Windows PowerShell 5.1 and
+  PowerShell 7 stops the loop but not the script, so the job ended with exit 0. It now uses
+  `foreach` statements. It also checks each record against the pack named in `review.pack`,
+  as the GitHub Actions template does, instead of always against the baseline, and ends
+  with the same gate on open rules.
+
 ## v1.2.1 - 2026-12-11
 
 A patch release with one security fix. No change to the CLI options, the schemas, the
