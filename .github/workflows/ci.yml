@@ -189,9 +189,9 @@ jobs:
         run: |
           python -m venv "$RUNNER_TEMP/venv"
           if [ "$RUNNER_OS" = "Windows" ]; then
-            echo "$RUNNER_TEMP\\venv\\Scripts" >> "$GITHUB_PATH"
+            printf '%s\n' "$RUNNER_TEMP\\venv\\Scripts" >> "$GITHUB_PATH"
           else
-            echo "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+            printf '%s\n' "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
           fi
 
       - name: Install project with dev dependencies
