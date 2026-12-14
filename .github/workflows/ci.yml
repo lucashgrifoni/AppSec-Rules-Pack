@@ -180,8 +180,23 @@ jobs:
           python-version: "3.12"
           cache: pip
 
+      # Install into an empty virtual environment. The hosted Windows Python already has
+      # colorama in its site-packages, which once let a lock without colorama pass here
+      # while a clean Windows install failed (#26, #27). Later steps pick up this
+      # environment's `python` through GITHUB_PATH.
+      - name: Create clean virtual environment
+        shell: bash
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            printf '%s\n' "$RUNNER_TEMP\\venv\\Scripts" >> "$GITHUB_PATH"
+          else
+            printf '%s\n' "$RUNNER_TEMP/venv/bin" >> "$GITHUB_PATH"
+          fi
+
       - name: Install project with dev dependencies
         run: |
+          python -c "import sys; assert sys.prefix != sys.base_prefix, 'not running in the venv'"
           python -m pip install --require-hashes --only-binary :all: -r .github/ci/dev.txt
           python -m pip install --no-deps -e .
           python -m pip check
