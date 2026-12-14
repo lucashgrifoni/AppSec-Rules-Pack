@@ -11,6 +11,12 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+## v1.3.0 - 2026-12-14
+
+A minor release with one new review warning, one message fix, and two documentation
+fixes. One issue code is added; the CLI options, the schemas, the report formats, and the
+baseline (pack 0.10.0) are the same as in 1.2.1.
+
 ### Added
 
 - `review` warns `review-date-in-future` when `review.date` is more than a day after the
@@ -21,16 +27,24 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 - `validate` on a directory with no packs names the path as given, with backslashes on
   Windows, like every other message; it used forward slashes.
-- `docs/cli.md` explains that text output to a pipe or a redirect on Windows escapes
-  characters outside the system code page (`✓`), and how to get them as they are:
-  `--output`, or `PYTHONUTF8=1`.
-
 - The PowerShell CI example in `examples/README.md` let an invalid review record pass: its
   `throw` ran inside `Get-ChildItem | ForEach-Object`, which in Windows PowerShell 5.1 and
   PowerShell 7 stops the loop but not the script, so the job ended with exit 0. It now uses
   `foreach` statements. It also checks each record against the pack named in `review.pack`,
   as the GitHub Actions template does, instead of always against the baseline, and ends
   with the same gate on open rules.
+
+### Documentation
+
+- `docs/cli.md` explains that text output to a pipe or a redirect on Windows escapes
+  characters outside the system code page (`✓` prints as `\u2713`), and how to get
+  them as they are: `--output`, or `PYTHONUTF8=1`.
+
+### CI
+
+- The cross-platform test job installs into an empty virtual environment, so a CI lock
+  that drops a Windows-only dependency fails there instead of passing on the runner's own
+  packages.
 
 ## v1.2.1 - 2026-12-11
 

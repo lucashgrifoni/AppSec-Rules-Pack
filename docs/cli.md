@@ -32,7 +32,7 @@ PowerShell 5.1, `> report.json` writes UTF-16, which a JSON reader expecting UTF
 
 On Windows, text sent to a pipe, a redirect, or a captured variable uses the system code
 page (cp1252 on most systems). A character that code page cannot hold, such as `✓` or a
-CJK letter in a path or a record value, is printed as an escape like `✓` instead of
+CJK letter in a path or a record value, is printed as an escape like `\u2713` instead of
 stopping the command. The JSON reports are plain ASCII, so they are not affected. To get
 the characters themselves, write the report with `--output`, which is always UTF-8, or set
 `PYTHONUTF8=1` in the environment before running the CLI.
