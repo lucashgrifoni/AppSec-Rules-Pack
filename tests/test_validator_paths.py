@@ -262,6 +262,8 @@ def test_cli_reports_empty_directory(tmp_path: Path) -> None:
 
     assert result.exit_code == 1
     assert "no YAML rule files found" in result.output
+    # The same path form as the other messages: on Windows, backslashes, not as_posix().
+    assert f"found in {tmp_path}." in result.output
 
 
 def test_cli_json_output_passing_baseline() -> None:

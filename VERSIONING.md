@@ -141,6 +141,7 @@ is open: a record can be valid and still have every rule `not-met`.
 | `review-pack-invalid` | error | The rules pack does not load or does not validate, so the record cannot be checked |
 | `review-pack-mismatch` | error | `review.pack` is not the `pack.id` of the rules pack |
 | `review-pack-version-mismatch` | warning | `review.pack_version` is not the pack's current version |
+| `review-date-in-future` | warning | `review.date` is more than a day after the date the record is checked on (today in UTC, or `--as-of`) |
 | `review-unknown-rule` | error | A result names a rule the pack does not have |
 | `review-duplicate-result` | error | A rule has more than one result |
 | `review-rule-not-enabled` | warning | A result is for a rule that is disabled, draft, or deprecated |

@@ -159,7 +159,8 @@ def test_filled_record_passes_the_strict_gate(tmp_path: Path) -> None:
         entry["status"] = "not-applicable"
         entry["notes"] = "Out of scope for this test."
 
-    result = review_payloads(pack, copy.deepcopy(filled), as_of=dt.date(2026, 10, 6))
+    # init-review dates the record today (UTC), so check it on that day.
+    result = review_payloads(pack, copy.deepcopy(filled), as_of=dt.datetime.now(dt.UTC).date())
 
     assert result.issues == ()
 

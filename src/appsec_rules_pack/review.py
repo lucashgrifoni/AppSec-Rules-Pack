@@ -148,6 +148,21 @@ def review_payloads(pack: Any, record: Any, *, as_of: dt.date) -> ReviewResult:
             )
         )
 
+    # One day of slack: today is a UTC date, and a reviewer ahead of UTC may already
+    # write tomorrow's date in the morning.
+    if review_date is not None and review_date > as_of + dt.timedelta(days=1):
+        issues.append(
+            ValidationIssue(
+                level="warning",
+                message=(
+                    f"the review is dated {review_date.isoformat()}, more than a day after "
+                    f"{as_of.isoformat()}, the date it is checked on"
+                ),
+                path=("review", "date"),
+                code="review-date-in-future",
+            )
+        )
+
     rules = {rule["id"]: rule for rule in pack["rules"]}
     outcomes: list[RuleOutcome] = []
     reviewed: set[str] = set()
