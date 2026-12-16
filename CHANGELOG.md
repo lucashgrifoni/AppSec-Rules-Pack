@@ -11,6 +11,12 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ## Unreleased
 
+### Documentation
+
+- `docs/install-and-verify.md` says that GitHub Releases in this repository start at v1.1.1.
+  It described release pages and attestations from v0.1.0 on, which are not part of this
+  repository's public history.
+
 ## v1.3.0 - 2026-12-14
 
 A minor release with one new review warning, one message fix, and two documentation

@@ -24,15 +24,15 @@ python -m venv .venv
 
 ## Verify a release
 
-Releases from v0.2.0 on are built and published by
+GitHub Releases in this repository start at v1.1.1, where its public history begins; the
+earlier versions are on PyPI only, and their release pages and tags are not part of this
+repository. Each release here is built and published by
 [`publish-pypi.yml`](https://github.com/lucashgrifoni/AppSec-Rules-Pack/blob/main/.github/workflows/publish-pypi.yml) through PyPI Trusted Publishing,
-with no long-lived token. From v0.3.1, each GitHub Release carries the wheel, the sdist, a
-CycloneDX SBOM (`sbom.cdx.json`), and the baseline pack, all four with a SLSA
-build-provenance attestation; from v0.4.0 it also carries the signed provenance bundle
-(`appsec-rules-pack-<tag>.intoto.jsonl`). From v0.5.0, a release is published only from a
-tag on `main` that matches the package version and passes the tests, and the files are
-built with hash-pinned tools in a job that cannot publish. v0.1.0 was published by hand and
-has no attestation. All release tags are signed.
+with no long-lived token, and only from a tag on `main` that matches the package version and
+passes the tests. The files are built with hash-pinned tools in a job that cannot publish.
+Each GitHub Release carries the wheel, the sdist, a CycloneDX SBOM (`sbom.cdx.json`), and the
+baseline pack, all four with a SLSA build-provenance attestation, plus the signed provenance
+bundle (`appsec-rules-pack-<tag>.intoto.jsonl`). All release tags are signed.
 
 Verify a downloaded asset with a current [GitHub CLI](https://cli.github.com/manual/gh_attestation_verify):
 
