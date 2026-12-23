@@ -13,6 +13,8 @@ when the issues moved to this repository (#68 became #8, #29 became #4).
 
 ### Documentation
 
+- `exports/semgrep-rules/README.md` installs Semgrep 1.190.0, the version CI now runs the
+  executable rules and their fixtures with. It was 1.179.0. The rules did not change.
 - `docs/install-and-verify.md` says that GitHub Releases in this repository start at v1.1.1.
   It described release pages and attestations from v0.1.0 on, which are not part of this
   repository's public history.
