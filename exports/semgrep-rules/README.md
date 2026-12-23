@@ -17,7 +17,7 @@ version exercised in CI:
 
 ```bash
 python -m venv ../appsec-semgrep-venv
-../appsec-semgrep-venv/bin/python -m pip install "semgrep==1.179.0"
+../appsec-semgrep-venv/bin/python -m pip install "semgrep==1.190.0"
 ../appsec-semgrep-venv/bin/semgrep scan \
   --config exports/semgrep-rules/rules \
   --metrics=off --disable-version-check --error /path/to/application
@@ -102,7 +102,7 @@ SEMGREP_ENABLE_VERSION_CHECK=0 ../appsec-semgrep-venv/bin/semgrep \
   --config exports/semgrep-rules/rules exports/semgrep-rules/tests
 ```
 
-The `Executable Semgrep rules` workflow runs this command with Semgrep 1.179.0.
+The `Executable Semgrep rules` workflow runs this command with Semgrep 1.190.0.
 Each YAML rule has a same-basename Python fixture under `tests/`. The fixture
 comments use real `ruleid:` and `ok:` assertions. Some explicitly labeled `ok:`
 cases document an unsupported source or sink; they are known gaps, not secure
