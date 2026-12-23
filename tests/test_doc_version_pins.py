@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 import pytest
+import yaml
 
 from appsec_rules_pack import __version__
 
@@ -38,3 +39,17 @@ def test_readme_links_are_absolute() -> None:
     relative = re.findall(r"\]\((?!https?://|#|mailto:)([^)]+)\)", text)
 
     assert relative == []
+
+
+def test_status_page_counts_match_the_baseline() -> None:
+    """STATUS.md still counted 20 rules in 1.3.0, when the pack had 29."""
+
+    status = (ROOT / "STATUS.md").read_text(encoding="utf-8")
+    pack = (ROOT / "rules/appsec-baseline.yaml").read_text(encoding="utf-8")
+    rules = yaml.safe_load(pack)["rules"]
+    mapped = sum("owasp_top_10_2025" in rule["mappings"] for rule in rules)
+    executable = len(list((ROOT / "exports/semgrep-rules/rules").glob("*.yaml")))
+
+    assert f"**The baseline pack:** {len(rules)} generic rules" in status
+    assert f"Top 10:2025 coverage is {mapped} of {len(rules)} rules" in status
+    assert f"its {executable} Python/Flask detections" in status
